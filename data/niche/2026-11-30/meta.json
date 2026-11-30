@@ -1,0 +1,44 @@
+{
+  "cut_date": "2026-11-30",
+  "captured_at": "2026-11-30T12:51:21.554Z",
+  "actor": "publicrecords/etsy-search-scraper",
+  "run_actor_id": "kFQaVNjukfplrm1kf",
+  "run_id": "UuPuGaqI6jM6bNJ8s",
+  "dataset_id": "kGsqSEgjO70034dAl",
+  "status": "SUCCEEDED",
+  "usage_usd": 0.1252,
+  "charged_events": {
+    "listing-row": 295,
+    "apify-actor-start": 2
+  },
+  "extra_run_ids": [],
+  "keywords": [
+    {
+      "keyword": "backpacks",
+      "from_category": "bags & purses > backpacks"
+    },
+    {
+      "keyword": "jewellery sets",
+      "from_category": "jewellery > jewellery sets"
+    },
+    {
+      "keyword": "pet storage",
+      "from_category": "pet supplies > pet storage"
+    },
+    {
+      "keyword": "horse riding",
+      "from_category": "pet supplies > horse riding & farm animals"
+    },
+    {
+      "keyword": "children's books",
+      "from_category": "kids & baby > children's books"
+    }
+  ],
+  "rows": {
+    "listings": 295,
+    "keywords": 5,
+    "listings_public": 50
+  },
+  "public_max_rows_per_keyword": 10,
+  "region": "US (Apify residential proxy), sort=relevance, page 1"
+}
