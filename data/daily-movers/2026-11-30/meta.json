@@ -1,0 +1,22 @@
+{
+  "snapshot_date": "2026-11-30",
+  "window_days": 1,
+  "from_date": "2026-11-29",
+  "to_date": "2026-11-30",
+  "snapshot_sha256": "e58c424cdfece222b9630ce9df2c3ec1a5a56d29961e98e4db0622bf5ff98cb4",
+  "rows": {
+    "movers": 10,
+    "pct": 10,
+    "niches": 10,
+    "rising": 10
+  },
+  "rising_max_total_sales": 999,
+  "pct_min_base_sales": 1000,
+  "method": "Sales added = a shop's public Etsy sales counter on 2026-11-30 minus the same counter 1 day(s) earlier, both read exactly on those dates. No scaling. Shops without both reads, with rounded counters, a counter that went down, or an implausible jump are left out.",
+  "niche_window_days": 1,
+  "niche_from_date": "2026-11-29",
+  "niche_min_shops": 10,
+  "niche_max_top_shop_share": 0.5,
+  "niche_method": "Niche = the shop's Etsy category. Sales added in a niche = the sum of sales added by its shops over the same 1-day exact counter pairs (no scaling). A niche is ranked only with at least 10 shops with clean reads and when no single shop makes up more than 50% of its sales added.",
+  "generated_at": "2026-12-01T11:05:20+00:00"
+}
