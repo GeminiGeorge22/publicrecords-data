@@ -7,6 +7,7 @@ on:
       - "data/**"
       - "scripts/**"
       - "assets/**"
+      - "home/**"
       - "config/**"
       - ".github/workflows/pages.yml"
   schedule:

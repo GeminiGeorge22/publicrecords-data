@@ -630,6 +630,10 @@ def money_tokens(text, lang="en"):
 
 def page(name, title, desc, body, ctx, hero=None, scripts="", footer_date=None):
     nav = "".join(f'<a href="{h}"{" class=on" if h == name else ""}>{t}</a>' for h, t in nav_items(ctx))
+    if name == "index.html" and os.path.isfile(os.path.join(ROOT, "home", "index.html")):
+        first_end = nav.find("</a>")
+        home_nav = '<a href="/home/" style="background:var(--o);color:#fff">Free seller home base</a>'
+        nav = nav[:first_end + 4] + home_nav + nav[first_end + 4:] if first_end >= 0 else home_nav + nav
     url = SITE_URL + ("" if name == "index.html" else name)
     rel_ = "" if name == "index.html" else name
     og = SITE_URL + "og.png?v=" + ctx["cut"]
@@ -685,6 +689,17 @@ competitors' shops, right here: charts, plain-English takeaways and a spreadshee
 <!-- MEMO-1e 3d (2026-10-28): no price on the button line; the dated price lives in the one cost section, ai.html#cost -->
 <div class="disc">Runs our tools (publicrecords on Apify) on your own Apify account after a free sign-in. Pay per result: see <a href="/ai.html#cost">what a report costs</a> (one dated price, with the Store pricing link). If Etsy blocks a search, you get the most recent cached results, clearly dated, at the same rate; if there's nothing cached, you pay nothing. Apify's free plan includes $5 of usage a month.</div>
 </section>"""
+
+
+def homebase_cta():
+    if not os.path.isfile(os.path.join(ROOT, "home", "index.html")):
+        return ""
+    return ('<div id="homebase-cta" style="margin:20px 0;padding:16px 18px;background:#fff;color:#1f1d1a;border-radius:14px;'
+            'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">'
+            '<div style="flex:1 1 260px"><div style="font-size:19px;font-weight:800">Free seller home base for your Etsy shop</div>'
+            '<div style="font-size:15px;margin-top:3px">See your sales and rank during a free week. No email, card, or password needed.</div></div>'
+            '<a href="/home/" style="display:inline-block;background:#b04f10;color:#fff;font-weight:800;padding:12px 18px;'
+            'border-radius:10px;text-decoration:none">Start your free week &rarr;</a></div>')
 
 
 def hero_cta():
@@ -1918,6 +1933,10 @@ def check_lang(out_dir):
             p = os.path.join(root, f)
             rel = os.path.relpath(p, out_dir).replace(os.sep, "/")
             raw = open(p, encoding="utf-8").read()
+            if rel == "home/index.html":   # The seller home base is an English-only app served byte-for-byte from the Worker package.
+                if f"<loc>{SITE_URL}home/</loc>" not in sm:
+                    bad.append(f"{rel}: not in sitemap.xml")
+                continue
             if 'http-equiv="refresh"' in raw or '<meta name="ep-lang" content="en-only">' in raw:   # REPORTS-1: checked by check_reports
                 continue
             n_ += 1
@@ -2305,6 +2324,9 @@ def check_public(out_dir, meta=None):
                 bad.append(f"{rel}: URL shortener link '{mt.group(0)[:60]}' (link https://www.etsypulse.ca pages instead)")
             for mt in wd_rx.finditer(raw):
                 host, path = mt.group(1).lower(), mt.group(2) or ""
+                # The home base on GitHub Pages calls its own API (Mark, 2026-12-28). Only this exact base, only in this file.
+                if os.path.normpath(rel) == os.path.join("home", "index.html") and mt.group(0) == "https://etsy-pulse-home.fmf-x402.workers.dev":
+                    continue
                 if host != "publicrecords-redirect.publicrecords.workers.dev" or not wd_ok.match(path):
                     bad.append(f"{rel}: workers.dev URL '{mt.group(0)[:80]}' is not a logged /r/ hand-off or /e/ beacon")
             if f.endswith(".js") and SITE_URL != GITHUB_IO_URL and "geminigeorge22.github.io" in raw:
@@ -2702,6 +2724,9 @@ def build(out_dir):
         shutil.rmtree(out_dir)
     os.makedirs(os.path.join(out_dir, "data"))
     shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(out_dir, "assets"))
+    if os.path.isfile(os.path.join(ROOT, "home", "index.html")):
+        os.makedirs(os.path.join(out_dir, "home"))
+        shutil.copyfile(os.path.join(ROOT, "home", "index.html"), os.path.join(out_dir, "home", "index.html"))
 
     # downloads (dated + latest alias)
     files = {}
@@ -2777,6 +2802,7 @@ def build(out_dir):
 <div class="eyebrow">Etsy Pulse · Updated daily · Counters read through {nice_date(D['day'])}</div>
 <h1>Etsy shops and niches on the move</h1>
 <p class="lede">The Etsy shops and niches adding the most sales, read straight from public Etsy sales counters. Exact counts, window stated.</p>
+{homebase_cta()}
 {hero_cta()}
 <div class="chips"><span>{E(win)}</span><span>{E(GROWTH_LINE)}</span>{tracking_chip(meta)}</div>
 </div></div>"""
@@ -2984,6 +3010,8 @@ These are not all of Etsy: they are the shops and niches we read.</p>
             for p in pages:
                 if p != "movers/":
                     fh.write(f"  <url><loc>{SITE_URL}{lp_}{'' if p == 'index.html' else p}</loc><lastmod>{snap}</lastmod></url>\n")
+        if os.path.isfile(os.path.join(ROOT, "home", "index.html")):
+            fh.write(f"  <url><loc>{SITE_URL}home/</loc><lastmod>{snap}</lastmod></url>\n")
         for p in rp_paths:   # REPORTS-1: English only
             fh.write(f"  <url><loc>{SITE_URL}{p}</loc><lastmod>{rp_lastmod[p]}</lastmod></url>\n")
         for p in dm_paths:

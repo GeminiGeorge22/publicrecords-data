@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etsy Pulse home base</title>
+<meta name="description" content="See where your Etsy shop ranks among shops that sell the same things. Free to look up, with a short note each morning, sales and rank charts, a gap finder and an idea tester. Not affiliated with Etsy, Inc.">
+<link rel="canonical" href="https://www.etsypulse.ca/home/">
+<meta name="claude:search" content="The Etsy Pulse home base for Etsy sellers. Type a shop name to see where it ranks among shops that sell the same things, then open its daily page: a short morning note, sales tiles, rank ladder, market comparison, what is selling for shops ahead, the seven emails of a free week and the day-8 question. The Explore tab adds sales and rank charts, a sortable table of similar shops, a gap finder that counts matching listings by price, an idea tester for a price or a new product, a reader for the seller's own Etsy sales file that works on the device, and a way to connect the seller's own AI assistant. Warm paper background with an orange accent, built for a phone. Uses real panel readings up to Dec 17, 2026.">
+<style>
+/* Etsy Pulse brand tokens, taken from the live storefront. One light theme by choice. Layout: one phone-width column. */
+:root{--bg:#faf7f2;--card:#fff;--ink:#1f1d1a;--muted:#6b645c;--accent:#d5641c;--accent2:#b04f10;--line:#e8e0d6;--good:#2c6e49;--bad:#a12a1e;--soft:#f3ece2;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 120px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3,p{margin:0}h1,h2{text-wrap:balance}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.btn{min-height:52px;border:0;border-radius:12px;background:var(--accent2);color:#fff;font-weight:700;font-size:18px;padding:12px 18px;cursor:pointer;width:100%}
+.btn.quiet{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:560px;margin:0 auto;padding:14px 16px 0}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.01em}.brand b{color:var(--accent2)}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent2);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+</style>
+<header class="top">
+  <div class="brand">Etsy <b>Pulse</b></div>
+  <div class="tag" id="tag" hidden></div>
+</header>
+
+<main>
+
+<!-- 1. Start: the answer comes before any sign-up -->
+<style>
+#start h1{font-size:30px;line-height:1.15;letter-spacing:-.02em}
+.find{display:flex;gap:8px}
+.find input{flex:1;min-width:0;min-height:52px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:18px}
+.find .btn{width:auto;white-space:nowrap}
+.chips{display:flex;flex-direction:column;gap:8px}
+.chip{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-align:left;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--accent2);box-shadow:inset 0 0 0 1px var(--accent2)}
+.chip b{font-weight:700;overflow-wrap:anywhere}.chip span{color:var(--muted);font-size:14px;text-align:right}
+.pub{border-color:var(--accent2);gap:6px}
+.pub .rank{font-size:26px;font-weight:800;line-height:1.2;letter-spacing:-.01em}
+.pill{align-self:flex-start;font-size:14px;font-weight:700;border-radius:999px;padding:4px 12px;background:var(--soft);color:var(--ink)}
+.pill.good{background:#e3f1e8;color:var(--good)}.pill.bad{background:#f8e4e1;color:var(--bad)}
+.join{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.join input{min-height:52px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:18px;width:100%}
+</style>
+<section id="start">
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <h1>How is your Etsy shop doing?</h1>
+    <p class="muted">Type your shop name. You get the answer first. No sign-up to see it.</p>
+    <form class="find" id="findForm">
+      <input id="shopInput" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your Etsy shop name" placeholder="Your shop name">
+      <button class="btn" type="submit">Show me</button>
+    </form>
+    <div id="answer" aria-live="polite"></div>
+    <div id="gapStart"></div>
+    <div id="examples" hidden>
+      <p class="small muted" style="margin-bottom:8px" id="examplesLine"></p>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Home base: three tabs -->
+<style>
+.who{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.who h1{font-size:22px;overflow-wrap:anywhere}
+.link{background:none;border:0;padding:8px 0;color:var(--accent2);font-weight:600;text-decoration:underline;cursor:pointer;min-height:44px}
+.note{border-left:6px solid var(--accent)}
+.note p{font-size:18px}
+.move{background:var(--soft);border-radius:10px;padding:12px 14px;font-weight:600}
+.move small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2);font-weight:800;margin-bottom:2px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.tile .v{font-size:28px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tile .l{font-size:14px;color:var(--muted)}.tile .s{font-size:13px;color:var(--muted);margin-top:2px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:6px}
+.bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.bar i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:#e6c9b4;min-height:3px}
+.bar.last i{background:var(--accent)}
+.bar b{font-size:14px;font-variant-numeric:tabular-nums}.bar span{font-size:12px;color:var(--muted)}
+.ladder{display:flex;flex-direction:column;gap:6px}
+.rung{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+.rung b{overflow-wrap:anywhere}.rung span{color:var(--muted);white-space:nowrap}
+.rung.you{background:var(--accent2);border-color:var(--accent2);color:#fff;font-weight:700}.rung.you span{color:#fff}
+.more{text-align:center;font-size:13px;color:var(--muted)}
+.mk{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;font-size:15px}
+.mk .track{height:16px;background:var(--soft);border-radius:8px;position:relative;overflow:hidden}
+.mk .track i{position:absolute;top:0;bottom:0;background:var(--muted);border-radius:8px}
+.mk .track.you i{background:var(--accent)}
+.mk .track::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink);opacity:.35}
+.mk .n{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.win{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid var(--line)}
+.win:first-of-type{border-top:0;padding-top:0}
+.win a{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.badge{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent2)}
+h2{font-size:19px}
+</style>
+<style>
+/* Explore: the seller's own numbers, the shops around them, the gap finder and the idea tester. */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700;font-size:16px;cursor:pointer;padding:6px 8px}
+.seg button:last-child:nth-child(odd){grid-column:1 / -1}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--muted)}
+.chart text.val{fill:var(--ink);font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.3;white-space:nowrap;transform:translate(-50%,-100%);z-index:2}
+.tip b{font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+details.tbl summary{cursor:pointer;color:var(--accent2);font-weight:600;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:9px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
+th:first-child,td:first-child{text-align:left;overflow-wrap:anywhere}
+thead th{border-top:0;font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
+th button{background:none;border:0;padding:8px 0;font:inherit;font-weight:700;color:var(--accent2);cursor:pointer;min-height:44px}
+tr.me td{background:var(--soft);font-weight:700}
+td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.up{color:var(--good)}.down{color:var(--bad)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:6px 14px;font-size:15px;font-weight:600;cursor:pointer}
+.opt[aria-pressed="true"]{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.field{min-height:52px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:18px;width:100%;min-width:0}
+.row{display:flex;gap:8px}.row .btn{width:auto;white-space:nowrap}
+.verdict{font-size:22px;font-weight:800;line-height:1.2}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.sharebar{height:8px;border-radius:4px;background:var(--soft);margin-top:4px;overflow:hidden}.sharebar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+</style>
+<section id="home" hidden>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="who"><h1 id="homeShop"></h1><button class="link" id="change" type="button">Change shop</button></div>
+
+    <div id="tab-today" style="display:flex;flex-direction:column;gap:16px"></div>
+
+    <div id="tab-explore" hidden style="display:flex;flex-direction:column;gap:16px"></div>
+
+    <div id="tab-week" hidden style="display:flex;flex-direction:column;gap:12px"></div>
+
+    <div id="tab-share" hidden style="display:flex;flex-direction:column;gap:16px"></div>
+  </div>
+</section>
+
+<style>
+.mail{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mail summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-height:56px}
+.mail summary::-webkit-details-marker{display:none}
+.mail summary .d{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent2)}
+.mail summary .sj{font-weight:600;overflow-wrap:anywhere}
+.mail .body{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
+.mail .teach{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.mail.skip{background:transparent;border-style:dashed;padding:12px 16px;color:var(--muted);font-size:15px}
+.ask{border:2px solid var(--accent2)}
+.ask h2{font-size:22px}
+.share{background:var(--ink);color:#fff;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.share .s1{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#f0b48c}
+.share .s2{font-size:26px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.share .s3{font-size:17px;color:#e9e2d8}.share .s4{font-size:12px;color:#b9b0a4;margin-top:8px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+nav.tabs button{min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700;font-size:15px;cursor:pointer;padding:4px 2px}
+nav.tabs button[aria-selected="true"]{background:var(--accent2);border-color:var(--accent2);color:#fff}
+footer{max-width:560px;margin:0 auto;padding:0 16px 110px;font-size:12px;color:var(--muted)}
+</style>
+</main>
+<footer id="foot">Etsy Pulse measures public Etsy sales counts. It is not affiliated with Etsy, Inc.</footer>
+<noscript><p style="padding:16px">Etsy Pulse shows an Etsy seller where their shop ranks among shops that sell the same things, with a short note each morning. This page needs JavaScript switched on to look up a shop.</p></noscript>
+<nav class="tabs" id="tabs" hidden aria-label="Home base"><div role="tablist">
+  <button role="tab" data-tab="today" aria-selected="true" type="button">Today</button>
+  <button role="tab" data-tab="explore" aria-selected="false" type="button">Explore</button>
+  <button role="tab" data-tab="week" aria-selected="false" type="button">My week</button>
+  <button role="tab" data-tab="share" aria-selected="false" type="button">Share</button>
+</div></nav>
+
+<script id="data" type="application/json">null</script>
+<script id="engine">"use strict";
+const M_words = (() => {
+
+// The words of a listing title: single words and neighbouring pairs, without filler. No imports, so the page can use it too.
+const STOP = new Set(("a an and are as at be by for from in is it of on or the to with your you my our this that these those " +
+  "gift gifts personalized personalised custom customized handmade unique new set sets pack piece pieces pcs inch inches size sizes " +
+  "her him his mom dad women men woman man girl girls boy boys kids kid adult small large medium mini big style design designs " +
+  "etsy shop sale free shipping quality perfect great best cute beautiful vintage style idea ideas made make").split(" "));
+
+function words(title) {
+  const w = String(title || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((x) => x.length >= 3 && !STOP.has(x) && !/^\d+$/.test(x));
+  const out = new Set(w);
+  for (let i = 0; i + 1 < w.length; i++) out.add(w[i] + " " + w[i + 1]);
+  return out;
+}
+
+return { words };
+})();
+const M_market = (() => {
+const { words } = M_words;
+// Etsy Pulse home base: the market view. Search stored listings by what they are, then say what the matches show.
+// Used three ways: the gap finder (any phrase), "what if I priced at X", and "what if I added Y".
+// Nothing here forecasts. Every sentence is a count or a middle value of listings and shops we have actually read.
+//
+// A market row: { id, shop, title, price, badge, seen, url }   badge: 0 none, 1 "Popular now", 2 "Bestseller" (Etsy's own)
+// Shop stats:   Map or object  shop -> { rate, trend }          rate: sales a day this past week; trend: % against the week before
+
+const SMALL = new Set("a an and for from in of on or the to with under over below above less more than".split(" "));
+const stem = (w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
+const tokens = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean).map(stem);
+// "moss agate rings under $40" -> { terms: ["moss","agate","ring"], max: 40 }. A price typed into the phrase becomes a limit.
+function parseQuery(q) {
+  const s = String(q || "").toLowerCase(), out = { terms: [], phrase: "", min: null, max: null };
+  const LIMIT = /(under|below|less than|max|over|above|more than|min)\s*\$?\s*(\d+(?:\.\d+)?)/g, RANGE = /\$?\s*(\d+(?:\.\d+)?)\s*(?:-|to)\s*\$?\s*(\d+(?:\.\d+)?)/;
+  const range = s.match(RANGE);
+  if (range) { out.min = +range[1]; out.max = +range[2]; }
+  for (const m of s.matchAll(LIMIT)) { if (/under|below|less|max/.test(m[1])) out.max = +m[2]; else out.min = +m[2]; }
+  const rest = s.replace(LIMIT, " ").replace(RANGE, " ").replace(/\$\s*\d+(?:\.\d+)?/g, " ");
+  const typed = rest.replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((w) => w.length >= 2 && !SMALL.has(w)), seen = new Set(), kept = [];
+  for (const w of typed) { const t = stem(w); if (!seen.has(t) && kept.length < 8) { seen.add(t); kept.push(w); } }
+  out.terms = kept.map(stem); out.phrase = kept.join(" ");      // terms are for matching; phrase is the words as typed
+  return out;
+}
+// Every term must be a word of the title (plural or singular).
+function matches(title, terms) { const t = new Set(tokens(title)); return terms.length > 0 && terms.every((w) => t.has(w)); }
+const inPrice = (r, { min, max }) => (min == null && max == null) || (r.price != null && (min == null || r.price >= min) && (max == null || r.price <= max));
+const search = (rows, q) => { const p = parseQuery(q); return { ...p, rows: rows.filter((r) => matches(r.title, p.terms) && inPrice(r, p)) }; };
+
+const mid = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+const quart = (a, q) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * (s.length - 1) + 0.5))]; };
+const money = (p) => "$" + (p >= 100 ? Math.round(p) : Number(p).toFixed(2).replace(/\.00$/, ""));
+const pc = (x) => Math.round(x * 100) + "%";
+const get = (shops, s) => (shops instanceof Map ? shops.get(s) : shops?.[s]) || null;
+const EDGES = [0, 10, 20, 35, 50, 75, 100, 150, 250, Infinity];
+const bandLabel = (lo, hi) => (hi === Infinity ? `${money(lo)} and up` : lo === 0 ? `under ${money(hi)}` : `${money(lo)} to ${money(hi)}`);
+
+// Thresholds, in one place. A verdict is only given when there is enough to count.
+const RULES = { minListings: 20, fewShops: 5, manyShops: 25, provenShare: 0.2, crowdedShare: 0.1, minBand: 5, minSide: 3 };
+
+// What the matching listings show. rows: market rows that already match. shops: shop stats.
+function gapSummary(rows, shops = {}, { terms = [], asOf = null } = {}) {
+  const n = rows.length, shopSet = [...new Set(rows.map((r) => r.shop))], badged = rows.filter((r) => r.badge > 0);
+  const prices = rows.map((r) => r.price).filter((p) => p != null && p > 0);
+  const out = { listings: n, shops: shopSet.length, badged: badged.length, badgeShare: n ? badged.length / n : null,
+    price: prices.length ? { low: quart(prices, 0.25), mid: mid(prices), high: quart(prices, 0.75), min: Math.min(...prices), max: Math.max(...prices) } : null,
+    bands: [], sellers: null, narrower: [], examples: [], verdict: "none", lines: [], asOf };
+  if (!n) {
+    out.lines = ["We hold no listing that matches this.", "That is not proof nobody sells it. We only know the listings our panel has read."];
+    return out;
+  }
+  for (let i = 0; i + 1 < EDGES.length; i++) {
+    const inb = rows.filter((r) => r.price != null && r.price >= EDGES[i] && r.price < EDGES[i + 1]);
+    out.bands.push({ label: bandLabel(EDGES[i], EDGES[i + 1]), lo: EDGES[i], hi: EDGES[i + 1] === Infinity ? null : EDGES[i + 1], listings: inb.length, shops: new Set(inb.map((r) => r.shop)).size, badged: inb.filter((r) => r.badge > 0).length });
+  }
+  const first = out.bands.findIndex((b) => b.listings), last = out.bands.length - 1 - [...out.bands].reverse().findIndex((b) => b.listings);
+  out.bands = first < 0 ? [] : out.bands.slice(first, last + 1);
+  // how the shops that sell it are doing (whole-shop numbers, said as such)
+  const st = shopSet.map((s) => get(shops, s)).filter((x) => x && x.rate != null);
+  if (st.length >= RULES.minSide) { const tr = st.filter((x) => x.trend != null); out.sellers = { measured: st.length, rate: mid(st.map((x) => x.rate)), growing: tr.length ? tr.filter((x) => x.trend > 0).length / tr.length : null, withTrend: tr.length }; }
+  // narrower versions of the same thing: words that often sit beside the search words
+  const have = new Set(terms), co = new Map();
+  for (const r of rows) for (const t of words(r.title)) {
+    if (t.split(" ").every((w) => have.has(stem(w)))) continue;
+    const c = co.get(t) || { term: t, listings: 0, badged: 0, shops: new Set() };
+    c.listings++; if (r.badge > 0) c.badged++; c.shops.add(r.shop); co.set(t, c);
+  }
+  out.narrower = [...co.values()].filter((c) => c.listings >= 3 && c.listings < n).map((c) => ({ term: c.term, listings: c.listings, shops: c.shops.size, badged: c.badged }))
+    .sort((a, b) => b.badged / b.listings - a.badged / a.listings || b.badged - a.badged || b.listings - a.listings || (a.term < b.term ? -1 : 1)).slice(0, 8);
+  out.examples = [...rows].sort((a, b) => b.badge - a.badge || (b.seen > a.seen ? 1 : b.seen < a.seen ? -1 : 0) || (a.id < b.id ? -1 : 1)).slice(0, 5)
+    .map((r) => ({ title: r.title, price: r.price, shop: r.shop, url: r.url, badge: r.badge === 2 ? "Bestseller" : r.badge === 1 ? "Popular now" : null }));
+
+  // the verdict, from counts only
+  const S = out.shops, share = out.badgeShare, L = out.lines;
+  L.push(`${n} ${n === 1 ? "listing" : "listings"} from ${S} ${S === 1 ? "shop" : "shops"} match.` + (out.price ? ` Most are priced ${money(out.price.low)} to ${money(out.price.high)}.` : ""));
+  // We only know the listings our panel has read. A handful of matches says more about our coverage than about Etsy,
+  // so below a minimum count there is no verdict at all, only what was seen.
+  if (n < RULES.minListings) {
+    out.verdict = "thin";
+    L.push(`That is too few for us to judge. We only know the listings our panel has read, and there may be many more on Etsy.` + (badged.length ? ` ${badged.length} of the ${n} we hold carry an Etsy badge.` : ""));
+    return out;
+  }
+  if (S < RULES.fewShops) {
+    out.verdict = badged.length ? "open" : "unproven";
+    L.push(badged.length ? `Among the shops we read, only ${S} sell this, and Etsy has badged ${badged.length} of their listings. That looks like an opening with proof behind it.`
+      : `Among the shops we read, only ${S} sell this, and none of their listings carries an Etsy badge. It may be open, or there may be no demand. We cannot tell which.`);
+  } else if (share >= RULES.provenShare) {
+    out.verdict = S < RULES.manyShops ? "open" : "proven";
+    L.push(`${badged.length} of ${n} carry an Etsy badge (${pc(share)}). Buyers are clearly here` + (S < RULES.manyShops ? `, and among the shops we read only ${S} sell it.` : `, and so are ${S} shops.`));
+  } else if (S >= RULES.manyShops && share < RULES.crowdedShare) {
+    out.verdict = "crowded";
+    L.push(`${S} shops sell this and only ${badged.length} of ${n} listings carry an Etsy badge (${pc(share)}). It is crowded.`);
+  } else {
+    out.verdict = "mixed";
+    L.push(`${badged.length} of ${n} carry an Etsy badge (${pc(share)}). Neither empty nor crowded.`);
+  }
+  const solid = out.bands.filter((b) => b.listings >= RULES.minBand);
+  if (solid.length >= 2 && badged.length) {
+    const best = [...solid].sort((a, b) => b.badged / b.listings - a.badged / a.listings)[0];
+    if (best.badged && best.badged / best.listings > share * 1.25) { out.bestBand = best.label; L.push(`Badges are most common ${best.label}: ${best.badged} of ${best.listings}.`); }
+  }
+  const hole = out.bands.find((b, i) => i > 0 && i < out.bands.length - 1 && b.listings <= 1 && (out.bands[i - 1].badged || out.bands[i + 1].badged));
+  if (hole) { out.emptyBand = hole.label; L.push(`Almost nothing is priced ${hole.label}, with badged listings on either side.`); }
+  if (out.sellers) L.push(`The ${out.sellers.measured} shops we could measure typically sell about ${Math.max(1, Math.round(out.sellers.rate))} a day each, across everything they list` + (out.sellers.withTrend >= RULES.minSide ? (out.sellers.growing > 0 ? `, and ${pc(out.sellers.growing)} of them grew this week.` : ", and none of them grew this week.") : "."));
+  const open = out.narrower.find((c) => c.listings >= RULES.minBand && c.badged >= 3 && c.badged / c.listings > share * 1.5);
+  if (open) { out.narrowOpening = open.term; L.push(`A narrower version does better: "${open.term}". ${open.badged} of ${open.listings} badged, from ${open.shops} ${open.shops === 1 ? "shop" : "shops"}.`); }
+  return out;
+}
+
+// "What if I priced at X?"  peerRows: listings of the shops that sell what you sell (not yours). myRows: your own listings.
+function priceIdea({ price, peerRows, myRows = [], shops = {} }) {
+  const x = Number(price), out = { kind: "price", price: x, lines: [], enough: false };
+  const pr = peerRows.filter((r) => r.price != null && r.price > 0);
+  if (!(x > 0)) { out.lines = ["Type a price to test."]; return out; }
+  if (pr.length < 20) { out.lines = [`We hold ${pr.length} priced listings from shops like yours. That is too few to say anything about ${money(x)}.`]; return out; }
+  out.enough = true;
+  const cheaper = pr.filter((r) => r.price < x).length / pr.length, badged = pr.filter((r) => r.badge > 0);
+  out.cheaperShare = cheaper; out.listings = pr.length;
+  out.lines.push(`${money(x)} is higher than ${pc(cheaper)} of the ${pr.length} listings from shops like yours. Their middle price is ${money(mid(pr.map((r) => r.price)))}.`);
+  const mine = myRows.map((r) => r.price).filter((p) => p > 0);
+  if (mine.length) out.lines.push(`Your own middle price is ${money(mid(mine))}.`);
+  if (badged.length >= RULES.minBand) {
+    out.badgedMid = mid(badged.map((r) => r.price));
+    out.lines.push(`Their ${badged.length} listings with an Etsy badge sit around ${money(out.badgedMid)}. ${pc(badged.filter((r) => r.price < x).length / badged.length)} of those are cheaper than ${money(x)}.`);
+  }
+  const near = pr.filter((r) => r.price >= x * 0.8 && r.price <= x * 1.2), all = badged.length / pr.length;
+  if (near.length >= RULES.minBand) {
+    const s = near.filter((r) => r.badge > 0).length / near.length;
+    out.near = { listings: near.length, badgeShare: s, overall: all };
+    out.lines.push(`Within 20% of ${money(x)} there are ${near.length} listings. ${pc(s)} carry a badge, against ${pc(all)} across all their listings.`);
+  } else out.lines.push(`Only ${near.length} of their listings are priced within 20% of ${money(x)}. That price is rare among shops like yours.`);
+  const byShop = new Map(); for (const r of pr) { if (!byShop.has(r.shop)) byShop.set(r.shop, []); byShop.get(r.shop).push(r.price); }
+  const at = [], rest = [];
+  for (const [s, ps] of byShop) { const st = get(shops, s); if (!st || st.rate == null) continue; (Math.abs(mid(ps) - x) <= x * 0.25 ? at : rest).push(st.rate); }
+  if (at.length >= RULES.minSide && rest.length >= RULES.minSide) {
+    out.shopsNear = { n: at.length, rate: mid(at), others: rest.length, othersRate: mid(rest) };
+    out.lines.push(`${at.length} shops price around ${money(x)} and sell about ${Math.max(1, Math.round(mid(at)))} a day. The other ${rest.length} sell about ${Math.max(1, Math.round(mid(rest)))} a day.`);
+  }
+  out.lines.push("This is how shops at that price are doing. It is not a forecast for your shop.");
+  return out;
+}
+
+// "What if I added Y?"  rows: every market row.  peers: names of the shops that sell what you sell.
+function addIdea({ q, rows, peers = [], shops = {}, asOf = null }) {
+  const found = search(rows, q), out = { kind: "add", q, terms: found.terms, lines: [], market: gapSummary(found.rows, shops, { terms: found.terms, asOf }) };
+  if (!found.terms.length) { out.lines = ["Type what you are thinking of adding."]; return out; }
+  const sellers = new Set(found.rows.map((r) => r.shop)), yes = [], no = [];
+  for (const p of peers) { const st = get(shops, p); if (!st || st.rate == null) continue; (sellers.has(p) ? yes : no).push(st); }
+  out.peers = { total: peers.length, selling: peers.filter((p) => sellers.has(p)).length };
+  out.lines.push(`${out.peers.selling} of the ${peers.length} shops like yours already sell this.`);
+  if (yes.length >= RULES.minSide && no.length >= RULES.minSide) {
+    out.compare = { withRate: mid(yes.map((s) => s.rate)), withoutRate: mid(no.map((s) => s.rate)), withN: yes.length, withoutN: no.length };
+    out.lines.push(`Those that do sell about ${Math.max(1, Math.round(out.compare.withRate))} a day. Those that do not sell about ${Math.max(1, Math.round(out.compare.withoutRate))} a day.`);
+    out.lines.push("That difference is between whole shops. It does not show that this product caused it.");
+  } else out.lines.push("Too few of them on one side to compare how the two groups are doing.");
+  out.lines.push(...out.market.lines.map((l, i) => (i === 0 ? "Across every shop we read: " + l.charAt(0).toLowerCase() + l.slice(1) : l)));
+  return out;
+}
+
+// Catalogue (engine/working.js) -> market rows. Listings not seen for `maxAge` days are left out.
+function marketRows(cat, { asOfDate, maxAge = 45 } = {}) {
+  const cutoff = asOfDate ? new Date(Date.parse(asOfDate) - maxAge * 86400000).toISOString().slice(0, 10) : "";
+  const out = [];
+  for (const [shop, m] of cat) for (const l of m.values()) {
+    if (l.lastSeen < cutoff) continue;
+    out.push({ id: String(l.id), shop, title: l.title, price: l.price ?? null, badge: l.bestseller ? 2 : l.popular ? 1 : 0, seen: l.lastSeen, url: l.url || null });
+  }
+  return out;
+}
+
+return { tokens, parseQuery, matches, search, money, RULES, gapSummary, priceIdea, addIdea, marketRows };
+})();
+const M_etsyfile = (() => {
+
+// Etsy Pulse home base: reading a seller's own Etsy export. Runs in the seller's browser. Nothing here sends anything.
+// Etsy gives every seller their data as files (Shop Manager > Settings > Options > Download Data):
+//   "Order Items" CSV: one row per item sold. Columns include Sale Date, Item Name, Quantity, Price, Item Total, Currency,
+//                       Listing ID, and also the buyer's name and address.
+//   "Currently for Sale Listings" CSV: TITLE, DESCRIPTION, PRICE, CURRENCY_CODE, QUANTITY, TAGS, ...
+// Only the columns named in KEEP are ever read out of a row. Buyer names and addresses are dropped at the parser.
+
+// A CSV parser that handles quotes, commas and line breaks inside quoted cells.
+function parseCsv(text) {
+  const rows = []; let row = [], cell = "", q = false; const s = String(text).replace(/^\uFEFF/, "");
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === '"') { if (s[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && s[i + 1] === "\n") i++; row.push(cell); cell = ""; if (row.length > 1 || row[0] !== "") rows.push(row); row = []; }
+    else cell += c;
+  }
+  row.push(cell); if (row.length > 1 || row[0] !== "") rows.push(row);
+  return rows;
+}
+
+const key = (h) => String(h).toLowerCase().replace(/[^a-z0-9]+/g, "");
+const KEEP = { orders: { date: ["saledate"], item: ["itemname"], qty: ["quantity"], price: ["price"], total: ["itemtotal"], currency: ["currency"], listing: ["listingid"] },
+               listings: { title: ["title"], price: ["price"], currency: ["currencycode"], qty: ["quantity"], tags: ["tags"] } };
+const num = (x) => { const v = parseFloat(String(x ?? "").replace(/[^0-9.\-]/g, "")); return Number.isFinite(v) ? v : null; };
+// Etsy writes dates the North American way: MM/DD/YY or MM/DD/YYYY. ISO dates are accepted too.
+function parseDate(x) {
+  const s = String(x || "").trim(); let m;
+  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return `${m[1]}-${m[2]}-${m[3]}`;
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/))) {
+    const y = m[3].length === 2 ? 2000 + +m[3] : +m[3], mo = +m[1], d = +m[2];
+    if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  }
+  return null;
+}
+
+// Works out which Etsy file this is and returns only the kept columns.
+// { kind: "orders" | "listings" | "unknown", rows, skipped, missing }
+function readEtsyFile(text) {
+  const table = parseCsv(text);
+  if (table.length < 1) return { kind: "unknown", rows: [], skipped: 0, missing: [], why: "The file is empty." };
+  const head = table[0].map(key), kind = head.includes("saledate") && head.includes("itemname") ? "orders" : head.includes("title") && head.includes("price") && !head.includes("saledate") ? "listings" : "unknown";
+  if (kind === "unknown") return { kind, rows: [], skipped: 0, missing: [], why: "This does not look like Etsy's Order Items file or its Listings file. We looked for the columns Sale Date and Item Name, or TITLE and PRICE." };
+  const want = KEEP[kind], at = {}, missing = [];
+  for (const [name, names] of Object.entries(want)) { at[name] = head.findIndex((h) => names.includes(h)); if (at[name] < 0) missing.push(name); }
+  const rows = []; let skipped = 0;
+  for (const r of table.slice(1)) {
+    const g = (k) => (at[k] >= 0 ? r[at[k]] : undefined);
+    if (kind === "orders") {
+      const date = parseDate(g("date")), item = String(g("item") || "").trim(), qty = num(g("qty")) ?? 1, price = num(g("price"));
+      if (!date || !item) { skipped++; continue; }
+      rows.push({ date, item, qty, price, total: num(g("total")) ?? (price != null ? price * qty : null), currency: String(g("currency") || "").trim().toUpperCase() || null, listing: String(g("listing") || "").trim() || null });
+    } else {
+      const title = String(g("title") || "").trim(), price = num(g("price"));
+      if (!title) { skipped++; continue; }
+      rows.push({ title, price, currency: String(g("currency") || "").trim().toUpperCase() || null, qty: num(g("qty")), tags: String(g("tags") || "").split(",").map((t) => t.trim()).filter(Boolean) });
+    }
+  }
+  return { kind, rows, skipped, missing };
+}
+
+const addDays = (iso, n) => new Date(Date.parse(iso) + n * 86400000).toISOString().slice(0, 10);
+const monday = (iso) => { const d = new Date(iso + "T00:00:00Z"); return addDays(iso, -((d.getUTCDay() + 6) % 7)); };
+const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const cash = (x, cur) => (cur === "USD" || !cur ? "$" : cur + " ") + (x >= 1000 ? Math.round(x).toLocaleString("en-US") : x.toFixed(2).replace(/\.00$/, ""));
+
+// What a seller's own orders show. listings (optional): rows from the Listings file, to find listings that sold nothing.
+function ordersSummary(orders, listings = null) {
+  const out = { ok: false, lines: [], weeks: [], top: [], quiet: [], unsold: [] };
+  if (!orders.length) { out.lines = ["The file holds no sales we could read."]; return out; }
+  // one currency at a time: use the one most rows are in, and say so if others were left out
+  const byCur = new Map(); for (const o of orders) byCur.set(o.currency, (byCur.get(o.currency) || 0) + 1);
+  const cur = [...byCur].sort((a, b) => b[1] - a[1])[0][0], rows = orders.filter((o) => o.currency === cur && o.total != null);
+  const from = rows.reduce((a, o) => (o.date < a ? o.date : a), rows[0]?.date), to = rows.reduce((a, o) => (o.date > a ? o.date : a), rows[0]?.date);
+  if (!rows.length) { out.lines = ["The file's sales have no amounts we could read."]; return out; }
+  const revenue = rows.reduce((a, o) => a + o.total, 0), units = rows.reduce((a, o) => a + o.qty, 0), days = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1;
+  Object.assign(out, { ok: true, currency: cur, from, to, days, revenue, units, lines: [] });
+  // weeks (Monday to Sunday), with empty weeks kept as zero so a gap looks like a gap
+  const wk = new Map(); for (const o of rows) { const k = monday(o.date), w = wk.get(k) || { week: k, revenue: 0, units: 0 }; w.revenue += o.total; w.units += o.qty; wk.set(k, w); }
+  for (let k = monday(from); k <= to; k = addDays(k, 7)) out.weeks.push(wk.get(k) || { week: k, revenue: 0, units: 0 });
+  // items
+  const items = new Map();
+  for (const o of rows) { const it = items.get(o.item) || { item: o.item, revenue: 0, units: 0, first: o.date, last: o.date }; it.revenue += o.total; it.units += o.qty; if (o.date < it.first) it.first = o.date; if (o.date > it.last) it.last = o.date; items.set(o.item, it); }
+  const ranked = [...items.values()].sort((a, b) => b.revenue - a.revenue || (a.item < b.item ? -1 : 1));
+  out.top = ranked.slice(0, 10).map((it) => ({ ...it, share: it.revenue / revenue, avg: it.revenue / it.units }));
+  out.itemsSold = ranked.length;
+  const top3 = ranked.slice(0, 3).reduce((a, it) => a + it.revenue, 0) / revenue;
+  out.top3Share = top3;
+  // items that used to sell and have gone quiet: 3+ units ever, nothing in the last 30 days of the file (file must cover 60+ days)
+  if (days >= 60) out.quiet = ranked.filter((it) => it.units >= 3 && it.last < addDays(to, -30)).slice(0, 8).map((it) => ({ item: it.item, units: it.units, last: it.last }));
+  // weekday pattern, only with enough weeks to mean anything
+  const byWd = new Array(7).fill(0); for (const o of rows) byWd[new Date(o.date + "T00:00:00Z").getUTCDay()] += o.qty;
+  if (days >= 28 && units >= 28) { const best = byWd.indexOf(Math.max(...byWd)); out.bestWeekday = { day: WD[best], share: byWd[best] / units }; }
+  if (listings && listings.length) { const sold = new Set(ranked.map((it) => it.item.toLowerCase())); out.unsold = listings.filter((l) => !sold.has(l.title.toLowerCase())).map((l) => ({ title: l.title, price: l.price })); out.listingsFor = listings.length; }
+
+  const L = out.lines;
+  L.push(`From ${from} to ${to} you sold ${units.toLocaleString("en-US")} ${units === 1 ? "item" : "items"} for ${cash(revenue, cur)}, across ${ranked.length} different ${ranked.length === 1 ? "listing" : "listings"}.`);
+  if (ranked.length >= 4) L.push(`Your top 3 listings brought in ${Math.round(top3 * 100)}% of that.`);
+  if (out.weeks.length >= 8) {
+    const h = out.weeks.slice(-8), a = h.slice(0, 4).reduce((s, w) => s + w.revenue, 0), b = h.slice(4).reduce((s, w) => s + w.revenue, 0);
+    if (a > 0) { out.fourWeek = { before: a, now: b, pct: (b / a - 1) * 100 }; L.push(`Your last 4 weeks brought ${cash(b, cur)}, against ${cash(a, cur)} in the 4 weeks before (${b >= a ? "up" : "down"} ${Math.abs(Math.round((b / a - 1) * 100))}%).`); }
+  }
+  if (out.bestWeekday) L.push(`${out.bestWeekday.day} is your biggest day: ${Math.round(out.bestWeekday.share * 100)}% of items sold.`);
+  if (out.quiet.length) L.push(`${out.quiet.length} ${out.quiet.length === 1 ? "listing that used to sell has" : "listings that used to sell have"} sold nothing in the last 30 days of this file.`);
+  if (out.unsold.length) L.push(`${out.unsold.length} of your ${out.listingsFor} listings for sale did not sell once in this period.`);
+  if (byCur.size > 1) L.push(`Only sales in ${cur} are counted. ${orders.length - rows.length} rows in other currencies were left out.`);
+  return out;
+}
+
+return { parseCsv, parseDate, readEtsyFile, ordersSummary };
+})();
+const HB = { ...M_words, ...M_market, ...M_etsyfile };
+</script>
+<script>
+"use strict";
+// The page draws what the engine computed. It makes no numbers of its own.
+// Two modes: with data written into the page it is the example; without, it talks to the Worker (live).
+const DATA = JSON.parse(document.getElementById("data").textContent), LIVE = !DATA;
+const $ = (id) => document.getElementById(id);
+// h("p", {class:"x"}, "text", node): text is always set as text, never as HTML (listing titles come from Etsy).
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k === "on") for (const [e, f] of Object.entries(v)) el.addEventListener(e, f); else el.setAttribute(k, v === true ? "" : v); }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid);
+  return el;
+}
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const nice = (iso) => { const [, m, d] = iso.split("-").map(Number); return MONTHS[m - 1] + " " + d; };
+const wd = (iso) => WD[new Date(iso + "T00:00:00Z").getUTCDay()];
+const dateOfDay = (day) => new Date(Date.UTC(2026, 0, 1) + day * 86400000).toISOString().slice(0, 10);
+const find = (name) => { const k = String(name || "").trim().toLowerCase(); return DATA && DATA.order.map((o) => o.shop).find((s) => s.toLowerCase() === k) || null; };
+const API_BASE = (location.hostname === "etsypulse.ca" || location.hostname.endsWith(".etsypulse.ca")) ? "https://etsy-pulse-home.fmf-x402.workers.dev" : "";
+const pagePath = () => location.pathname.replace(/\/(?:h\/[0-9a-f]{48}|s\/[A-Za-z0-9]{2,40})$/, "/");
+async function api(path, body) {
+  const r = await fetch(API_BASE + path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Something went wrong. Try again in a minute.");
+  return j;
+}
+
+let state = { shop: DATA ? DATA.order[0].shop : null, typed: null, joined: false, tab: "today", answer: null, open: 7 };
+let live = { token: null, lookup: null, home: null, msg: null, busy: false };       // live mode only; never saved
+const keep = () => { if (!LIVE) try { window.claude?.hot?.snapshot(() => state); } catch (e) {} };
+
+function pill(card) {
+  if (!card || !card.direction) return null;
+  return h("span", { class: "pill" + (card.direction.startsWith("Doing better") ? " good" : card.direction.startsWith("Behind") ? " bad" : "") }, card.direction);
+}
+
+// ---- 1. start ---------------------------------------------------------------------------------------
+function joinForm(shop) {
+  const err = h("p", { class: "small", style: "color:var(--bad)", "aria-live": "polite" });
+  return h("form", { class: "join", id: "joinForm", on: { submit: async (e) => {
+      e.preventDefault();
+      if (!LIVE) { state.joined = true; state.tab = "today"; draw(); keep(); window.scrollTo(0, 0); return; }
+      if (live.busy) return; live.busy = true; err.textContent = "";
+      try {
+        const noEmail = !!live.lookup?.emailOff;
+        const r = await api("/api/start", noEmail ? { shop } : { shop, email: $("email").value });
+        if (r.token && r.emailOff) {
+          const path = pagePath();
+          history.replaceState(null, "", path + "#t=" + r.token);
+          live.token = r.token;
+          live.privateLink = location.origin + path + "#t=" + r.token;
+          try { live.home = await api("/api/home?t=" + r.token); }
+          catch (x) { live.home = { shop, state: "trial", card: live.lookup?.card || null, home: null, notes: [], ask: null, emailOff: true }; }
+          state.joined = true; state.tab = "today"; state.open = 0; draw(); window.scrollTo(0, 0);
+        }
+        else if (r.token) { location.assign(location.origin + pagePath() + "#t=" + r.token); location.reload(); }
+        else { live.msg = "Check your email. We sent your link there."; drawStart(); }
+      } catch (x) { err.textContent = x.message; } finally { live.busy = false; }
+    } } },
+    h("p", null, h("b", null, "See your sales, who is ahead of you, and one move a day."), " Free for 7 days. No card. No password."),
+    !(LIVE && live.lookup?.emailOff) && h("input", { id: "email", type: "email", inputmode: "email", autocomplete: "email", required: LIVE, placeholder: "Email for your morning note", "aria-label": "Email for your morning note" }),
+    h("button", { class: "btn", type: "submit" }, "Start my free week"), err,
+    h("p", { class: "small muted" }, LIVE ? (live.lookup?.emailOff ? "No email needed. Read your notes on your private page. " : "") + "On day 8 we ask if you want to keep it. If you do not answer, the notes stop and nothing is charged." : "In this example no email is sent and nothing is saved. You can leave the box empty."));
+}
+function cardBox(shop, c, sub) {
+  return h("div", { class: "card pub" }, sub && h("p", { class: "small muted" }, sub),
+    h("p", { class: "rank" }, c.headline), c.rankLine && h("p", null, c.rankLine + "."), pill(c), joinForm(shop));
+}
+function drawStart() {
+  const box = $("answer");
+  $("examples").hidden = LIVE;
+  if (!LIVE) $("examplesLine").textContent = `This example holds ${DATA.order.length === 7 ? "seven" : DATA.order.length} real shops. Tap one:`;
+  if (LIVE) {
+    if (live.msg) { box.replaceChildren(h("div", { class: "card" }, h("h2", null, live.msg))); return; }
+    const L = live.lookup;
+    if (!L) { box.replaceChildren(); return; }
+    if (L.error) { box.replaceChildren(h("div", { class: "card" }, h("p", null, L.error))); return; }
+    if (L.found) { box.replaceChildren(cardBox(L.shop, L.card, L.shop)); return; }
+    box.replaceChildren(h("div", { class: "card pub" }, h("p", { class: "rank" }, `We do not track ${L.shop} yet.`),
+      h("p", null, "Sign up and counting starts today. Your first daily number arrives after the second reading, one day later. Your free week only counts days we could measure."), joinForm(L.shop)));
+    return;
+  }
+  $("chips").replaceChildren(...DATA.order.map((o) => h("button", { class: "chip", type: "button", "aria-pressed": String(o.shop === state.shop && !state.typed), on: { click: () => { state.shop = o.shop; state.typed = null; $("shopInput").value = o.shop; drawStart(); keep(); } } }, h("b", null, o.shop), h("span", null, o.label))));
+  if (state.typed) {            // a shop this example does not hold: say what really happens for a shop we do not track yet
+    box.replaceChildren(h("div", { class: "card" }, h("h2", null, `We do not track ${state.typed} yet.`),
+      h("p", null, "When this is live, counting starts the day you ask. Your first daily number arrives after the second reading, one day later."),
+      h("p", { class: "small muted" }, "This example only holds the seven shops below.")));
+    return;
+  }
+  const d = DATA.shops[state.shop];
+  box.replaceChildren(cardBox(d.shop, d.card, `${d.shop} · measured ${nice(d.asOf)}`));
+}
+
+// ---- 2. today ---------------------------------------------------------------------------------------
+function noteCard(lines, label) {
+  const move = lines.find((l) => l.startsWith("Your move: ")), rest = lines.filter((l) => l !== move);
+  return h("div", { class: "card note" }, label && h("p", { class: "small muted" }, label), rest.map((l) => h("p", null, l)),
+    move && h("div", { class: "move" }, h("small", null, "Your move"), move.slice(11)));
+}
+function privateLinkCard() {
+  const link = live.privateLink, done = h("p", { class: "small muted", "aria-live": "polite" });
+  const input = h("input", { class: "field", id: "privateLink", readonly: true, value: link, "aria-label": "Your private link", style: "font-size:14px", on: { focus: (e) => e.target.select() } });
+  return h("div", { class: "card", id: "privateLinkCard", style: "border:2px solid var(--accent2)" },
+    h("h2", null, "Save this link"),
+    h("p", null, "Your free week has started. Bookmark this private link or copy it somewhere safe so you can come back. We do not send email, so this box is shown only after sign-up. Keep the link private: anyone who has it can read your page."),
+    input,
+    h("button", { class: "btn", type: "button", id: "privateLinkCopy", on: { click: async () => { try { await navigator.clipboard.writeText(link); done.textContent = "Copied."; } catch (e) { input.select(); done.textContent = "Select the link and copy it."; } } } }, "Copy my private link"), done);
+}
+function drawToday(d) {
+  const out = [];
+  if (LIVE && live.privateLink) out.push(privateLinkCard());
+  if (LIVE && live.home?.emailOff && d.ask) out.push(h("div", { class: "card ask", id: "todayAsk" },
+    h("h2", null, "Want to keep your home base?"), ...d.ask.lines.map((l) => h("p", null, l)),
+    h("button", { class: "btn", type: "button", on: { click: () => { state.tab = "week"; draw(); window.scrollTo(0, 0); } } }, "Choose in My week")));
+  if (d.banner) out.push(h("div", { class: "card" }, h("p", null, h("b", null, d.banner))));
+  if (!d.note) {               // live, before the first daily run for this shop
+    out.push(h("div", { class: "card pub" }, h("p", { class: "rank" }, d.card ? d.card.headline : `${d.shop} is new to Etsy Pulse.`), d.card && d.card.rankLine && h("p", null, d.card.rankLine + "."), pill(d.card),
+      h("p", { class: "muted" }, "Your full page is built each morning. It will be here tomorrow.")));
+    $("tab-today").replaceChildren(...out); return;
+  }
+  out.push(noteCard(d.note.lines, `Morning note · ${nice(d.asOf)}`));
+  if (d.tiles.length) out.push(h("div", { class: "tiles" }, d.tiles.map((t) => h("div", { class: "tile" }, h("div", { class: "l" }, t.label), h("div", { class: "v" }, t.value), t.sub && h("div", { class: "s" }, t.sub)))));
+  if (d.fresh && d.days.length >= 3) {
+    const max = Math.max(1, ...d.days.map((x) => x.sales));
+    out.push(h("div", { class: "card" }, h("h2", null, "Your sales, reading to reading"),
+      h("div", { class: "bars", role: "img", "aria-label": d.days.map((x) => `up to ${wd(x.date)} ${nice(x.date)}: ${x.sales}`).join(", ") },
+        d.days.map((x, i) => h("div", { class: "bar" + (i === d.days.length - 1 ? " last" : "") }, h("b", null, String(x.sales)), h("i", { style: `height:${Math.round((x.sales / max) * 96)}px` }), h("span", null, wd(x.date))))),
+      h("p", { class: "small muted" }, "Each bar is about one day of sales, ending at that morning's reading. A day we could not read is left out, not filled in.")));
+  }
+  const s = d.standing;
+  if (s.rank != null) {
+    out.push(h("div", { class: "card" }, h("h2", null, `You are #${s.rank} of ${s.of}`), h("p", { class: "muted small" }, "Among shops that sell what you sell, by sales per day this past week."),
+      h("div", { class: "ladder" }, s.aboveCount > 0 && h("div", { class: "more" }, `${s.aboveCount} more ${s.aboveCount === 1 ? "shop" : "shops"} above`),
+        s.ladder.map((r) => h("div", { class: "rung" + (r.you ? " you" : "") }, h("b", null, r.you ? `#${r.rank} You` : r.shop), h("span", null, r.rate))),
+        s.belowCount > 0 && h("div", { class: "more" }, `${s.belowCount} more below`))));
+    const m = s.market;
+    if (m) {
+      const scale = Math.max(Math.abs(m.you), Math.abs(m.peers), 10), seg = (x) => { const w = Math.min(50, (Math.abs(x) / scale) * 50); return `left:${x < 0 ? 50 - w : 50}%;width:${w}%`; };
+      const sign = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.round(Math.abs(x)) + "%";
+      out.push(h("div", { class: "card" }, h("h2", null, "Is it you or the market?"),
+        h("div", { class: "mk" }, h("span", null, "You"), h("div", { class: "track you" }, h("i", { style: seg(m.you) })), h("span", { class: "n" }, sign(m.you)),
+          h("span", null, "Shops like yours"), h("div", { class: "track" }, h("i", { style: seg(m.peers) })), h("span", { class: "n" }, sign(m.peers))),
+        h("p", null, s.lines.find((l) => l.startsWith("Your week")) || ""),
+        h("p", { class: "small muted" }, `This week against last week. "Shops like yours" is the middle of ${m.basedOn} shops.`)));
+    }
+  } else if (d.fresh) out.push(h("div", { class: "card" }, h("h2", null, "Where you stand"), h("p", null, s.lines[0])));
+  if (d.wins.length) out.push(h("div", { class: "card" }, h("h2", null, "Selling now for shops ahead of you"),
+    d.wins.map((w) => h("div", { class: "win" }, h("span", { class: "badge" }, `${w.badge} on Etsy`),
+      /^https:\/\/www\.etsy\.com\//.test(w.url || "") ? h("a", { href: w.url, rel: "noopener" }, w.title) : h("b", null, w.title),
+      h("span", { class: "small muted" }, [w.price, w.shop, `seen ${nice(w.seen)}`].filter(Boolean).join(" · ")))),
+    h("p", { class: "small muted" }, "The badge is Etsy's own. We only list items that match what you sell.")));
+  if (d.gap) out.push(h("div", { class: "card" }, h("h2", null, "Your prices"),
+    h("div", { class: "tiles" }, h("div", { class: "tile" }, h("div", { class: "l" }, "Your typical listing"), h("div", { class: "v" }, d.gap.yours)), h("div", { class: "tile" }, h("div", { class: "l" }, "Shops just ahead"), h("div", { class: "v" }, d.gap.ahead))),
+    h("p", { class: "small muted" }, `The middle price of your listings we have seen, against ${d.gap.basedOn} listings from the shops ranked just above you.`)));
+  if (d.didItWork) out.push(h("div", { class: "card" }, h("h2", null, "Did it work?"), h("span", { class: "pill" + (d.didItWork.verdict === "helped" ? " good" : d.didItWork.verdict === "hurt" ? " bad" : "") }, d.didItWork.verdict === "helped" ? "It helped" : d.didItWork.verdict === "hurt" ? "It hurt" : "No clear effect"),
+    h("p", null, d.didItWork.text), h("p", { class: "small muted" }, "We spotted the change from your listing count. You did not have to log anything.")));
+  $("tab-today").replaceChildren(...out);
+}
+
+// ---- 3. my week --------------------------------------------------------------------------------------
+function drawWeek(d) {
+  const sent = d.emails.filter((m) => m.send).length;
+  const out = [h("p", { class: "muted" }, LIVE ? (sent ? "Your notes so far, newest last." : "Your first note arrives tomorrow morning.")
+    : `Your free week, replayed on real readings from ${nice(DATA.weekFrom)} to ${nice(DATA.asOf)}. ${sent === 7 ? "Seven notes, one each morning." : `${sent} of 7 notes would have been sent. A note with nothing new is not sent.`}`)];
+  for (const m of d.emails) {
+    const when = `${LIVE ? "" : `Day ${m.day} · `}${wd(m.date)} ${nice(m.date)}`;
+    if (!m.send) { out.push(h("div", { class: "mail skip" }, `${when} · no note, nothing new`)); continue; }
+    const det = h("details", { class: "mail", open: m.day === state.open }, h("summary", null, h("span", { class: "d" }, when), h("span", { class: "sj" }, m.subject)),
+      h("div", { class: "body" }, noteCard(m.lines), m.teach && h("p", { class: "teach" }, m.teach)));
+    det.addEventListener("toggle", () => { if (det.open) { state.open = m.day; keep(); } });
+    out.push(det);
+  }
+  const a = d.ask;
+  if (a) {
+    const card = h("div", { class: "card ask" }, a.date && h("p", { class: "small muted" }, `Day 8 · ${wd(a.date)} ${nice(a.date)}`));
+    const answer = async (yes) => {
+      if (!LIVE) { state.answer = yes ? "yes" : "no"; drawWeek(d); keep(); return; }
+      if (yes) { if (d.pay) location.assign(d.pay); return; }
+      try { await api("/api/stop", { t: live.token }); state.answer = "no"; drawWeek(d); } catch (x) { card.append(h("p", { style: "color:var(--bad)" }, x.message)); }
+    };
+    if (a.hold) card.append(h("h2", null, "Your free week keeps running"), ...a.lines.map((l) => h("p", null, l)));
+    else if (state.answer) card.append(h("h2", null, state.answer === "yes" ? "Thank you" : "No problem"), h("p", null, state.answer === "yes" ? a.afterYes : a.afterNo),
+      !LIVE && state.answer === "yes" && h("p", { class: "small muted" }, "Payment is switched off in this example."),
+      !LIVE && h("button", { class: "link", type: "button", on: { click: () => { state.answer = null; drawWeek(d); keep(); } } }, "Show the question again"));
+    else card.append(h("h2", null, "Want to keep it?"), ...a.lines.map((l) => h("p", null, l)),
+      h("button", { class: "btn", type: "button", on: { click: () => answer(true) } }, a.yes),
+      h("button", { class: "btn quiet", type: "button", on: { click: () => answer(false) } }, a.no),
+      h("p", { class: "small muted" }, a.ifSilent));
+    out.push(card);
+  }
+  $("tab-week").replaceChildren(...out);
+}
+
+// ---- 4. share ----------------------------------------------------------------------------------------
+function drawShare(d) {
+  const c = d.card || { headline: `${d.shop} is new to Etsy Pulse.` }, text = [c.headline, c.rankLine, c.direction].filter(Boolean).join(". ") + ".";
+  const link = LIVE ? `${location.origin}${pagePath()}#s=${d.shop}` : null, done = h("p", { class: "small muted", "aria-live": "polite" });
+  $("tab-share").replaceChildren(
+    h("div", { class: "share" }, h("span", { class: "s1" }, "Etsy Pulse"), h("span", { class: "s2" }, c.rankLine || c.direction ? `${d.shop}: ${c.headline}` : c.headline), c.rankLine && h("span", { class: "s3" }, c.rankLine), c.direction && h("span", { class: "s3" }, c.direction),
+      h("span", { class: "s4" }, "Measured from public Etsy sales counts. Not affiliated with Etsy, Inc.")),
+    h("button", { class: "btn", type: "button", on: { click: async () => { try { await navigator.clipboard.writeText(link || `${d.shop}: ${text}`); done.textContent = "Copied. Paste it anywhere."; } catch (e) { done.textContent = link ? `Copy this link: ${link}` : "Copying is blocked here. Press and hold the card text to copy it."; } } } }, link ? "Copy my public link" : "Copy this as text"), done,
+    h("div", { class: "card" }, h("h2", null, "What other people can see"),
+      h("p", null, "This card is also the public page for your shop. It shows your rank and direction only."),
+      h("p", null, "It never shows your sales, and it never names another shop."),
+      !c.rankLine && !c.direction && h("p", { class: "muted" }, "Your card fills in once we have a full week of readings for you and for at least three shops like yours.")));
+}
+
+// ---- 5. explore ---------------------------------------------------------------------------------------
+// Charts are drawn here from numbers the engine made. One accent colour for the seller, gray for everyone else.
+const SVGNS = "http://www.w3.org/2000/svg";
+function s(tag, attrs, ...kids) { const el = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs || {})) if (v != null) el.setAttribute(k, v); for (const kid of kids.flat()) if (kid != null) el.append(kid); return el; }
+const num = (x) => (x == null ? "–" : x >= 100 ? Math.round(x).toLocaleString("en-US") : x >= 10 ? String(Math.round(x)) : String(Math.round(x * 10) / 10));
+const usd = (x) => (x == null ? "–" : "$" + (x >= 100 ? Math.round(x).toLocaleString("en-US") : Number(x).toFixed(2).replace(/\.00$/, "")));
+const pct = (x) => (x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.round(Math.abs(x)) + "%");
+const room = (text) => Math.max(30, 10 + String(text).length * 7.5);        // left margin wide enough for the longest axis label
+const niceTop = (m) => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(m, 1)))), f = m / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+const dayNo = (iso) => Math.round(Date.parse(iso + "T00:00:00Z") / 86400000);
+function tableOf(head, rows) {
+  return h("details", { class: "tbl" }, h("summary", null, "Show as a table"),
+    h("div", { class: "scroll" }, h("table", null, h("thead", null, h("tr", null, head.map((x) => h("th", { scope: "col" }, x)))), h("tbody", null, rows.map((r) => h("tr", null, r.map((c) => h("td", null, c))))))));
+}
+// A chart frame with one tooltip. place(i) -> {x, y, node}; the nearest point to the finger or pointer is shown.
+function frame(svg, W, pts, tipOf) {
+  const box = h("div", { class: "chart" }, svg), tip = h("div", { class: "tip", hidden: true }), mark = s("circle", { r: 6, fill: "none", stroke: "#1f1d1a", "stroke-width": 2, visibility: "hidden" });
+  svg.append(mark); box.append(tip);
+  const show = (e) => {
+    if (!pts.length) return;
+    const r = svg.getBoundingClientRect(), k = W / (r.width || W), x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+    let best = pts[0], bd = Infinity; for (const p of pts) { const d = p.wide ? Math.abs(p.x - x) : Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } }
+    mark.setAttribute("cx", best.x); mark.setAttribute("cy", best.y); mark.setAttribute("visibility", "visible");
+    tip.replaceChildren(...tipOf(best)); tip.hidden = false;
+    const left = Math.min(Math.max(best.x / k, 70), (r.width || W) - 70); tip.style.left = left + "px"; tip.style.top = Math.max(best.y / k - 10, 34) + "px";
+  };
+  const hide = () => { tip.hidden = true; mark.setAttribute("visibility", "hidden"); };
+  svg.addEventListener("pointermove", show); svg.addEventListener("pointerdown", show); svg.addEventListener("pointerleave", hide);
+  return box;
+}
+// A line over days. series: [{date, v}] with gaps left as gaps. invert puts 1 at the top (for a rank).
+function lineChart(series, { label, fmt = num, invert = false, top = null } = {}) {
+  const pre = top ?? niceTop(Math.max(...series.map((p) => p.v)));
+  const W = 328, H = 170, L = room((invert ? "#" : "") + fmt(pre)), R = 44, T = 12, B = 24, d0 = dayNo(series[0].date), d1 = Math.max(dayNo(series[series.length - 1].date), d0 + 1);
+  const max = pre, min = invert ? 1 : 0;
+  const X = (iso) => L + ((dayNo(iso) - d0) / (d1 - d0)) * (W - L - R), Y = (v) => (invert ? T + ((v - min) / Math.max(max - min, 1)) * (H - T - B) : H - B - (v / max) * (H - T - B));
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label });
+  for (const g of invert ? [1, Math.round((1 + max) / 2), max] : [0, max / 2, max]) svg.append(s("line", { x1: L, x2: W - R, y1: Y(g), y2: Y(g), stroke: "#e8e0d6", "stroke-width": 1 }), Object.assign(s("text", { x: L - 6, y: Y(g) + 4, "text-anchor": "end" }), { textContent: (invert ? "#" : "") + fmt(g) }));
+  const mid = series[Math.floor(series.length / 2)];
+  for (const [p, anchor] of [[series[0], "start"], [mid, "middle"], [series[series.length - 1], "end"]]) if (p !== series[0] || series.length > 1) svg.append(Object.assign(s("text", { x: X(p.date), y: H - 6, "text-anchor": anchor }), { textContent: nice(p.date) }));
+  let path = "", prev = null; const pts = [];
+  for (const p of series) { const x = X(p.date), y = Y(p.v), joined = prev && dayNo(p.date) - dayNo(prev.date) === 1; path += (joined ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1); pts.push({ x, y, p, wide: true }); prev = p; }
+  svg.append(s("path", { d: path, fill: "none", stroke: "#d5641c", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  // a reading with no neighbour on either side has no line through it, so it gets a dot of its own
+  series.forEach((p, i) => { const a = series[i - 1], b = series[i + 1], alone = !(a && dayNo(p.date) - dayNo(a.date) === 1) && !(b && dayNo(b.date) - dayNo(p.date) === 1); if (alone || i === series.length - 1) svg.append(s("circle", { cx: X(p.date), cy: Y(p.v), r: 4, fill: "#d5641c", stroke: "#fff", "stroke-width": 2 })); });
+  const last = series[series.length - 1]; svg.append(Object.assign(s("text", { x: X(last.date) + 8, y: Y(last.v) + 4, class: "val" }), { textContent: (invert ? "#" : "") + fmt(last.v) }));
+  return frame(svg, W, pts, (q) => [h("b", null, (invert ? "#" : "") + fmt(q.p.v)), " · ", wd(q.p.date) + " " + nice(q.p.date)]);
+}
+// Columns. bars: [{label, v, v2}] where v2 (optional) is the part of v drawn in the accent colour.
+function colChart(bars, { label, fmt = num, tipOf, every = 1 } = {}) {
+  const W = 328, H = 170, R = 6, T = 12, B = 24, max = niceTop(Math.max(...bars.map((b) => b.v), 1)), L = room(fmt(max)), step = (W - L - R) / bars.length, bw = Math.max(3, Math.min(34, step - 2));
+  const Y = (v) => H - B - (v / max) * (H - T - B), svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label }), pts = [];
+  for (const g of [0, max / 2, max]) svg.append(s("line", { x1: L, x2: W - R, y1: Y(g), y2: Y(g), stroke: "#e8e0d6", "stroke-width": 1 }), Object.assign(s("text", { x: L - 6, y: Y(g) + 4, "text-anchor": "end" }), { textContent: fmt(g) }));
+  const top = (x, y0, hgt, fill) => { const r = Math.min(4, bw / 2, hgt); return s("path", { d: `M${x} ${y0 + hgt}V${y0 + r}Q${x} ${y0} ${x + r} ${y0}H${x + bw - r}Q${x + bw} ${y0} ${x + bw} ${y0 + r}V${y0 + hgt}Z`, fill }); };
+  bars.forEach((b, i) => {
+    const x = L + i * step + (step - bw) / 2, y = Y(b.v), hgt = H - B - y;
+    if (b.v > 0) svg.append(top(x, y, hgt, b.v2 == null ? "#d5641c" : "#b9b0a4"));
+    if (b.v2 > 0) { const y2 = Y(b.v2); svg.append(top(x, y2, H - B - y2, "#d5641c")); if (b.v2 < b.v) svg.append(s("rect", { x, y: y2 - 2, width: bw, height: 2, fill: "#fff" })); }
+    if (i % every === 0) { const cx = x + bw / 2, far = cx > W - 30; svg.append(Object.assign(s("text", { x: far ? W - R : cx, y: H - 6, "text-anchor": far ? "end" : "middle" }), { textContent: b.label })); }
+    pts.push({ x: x + bw / 2, y: b.v > 0 ? y : H - B, b, wide: true });
+  });
+  return frame(svg, W, pts, tipOf || ((q) => [h("b", null, fmt(q.b.v)), " · ", q.b.label]));
+}
+const niceTopOf = (dots) => { const ys = dots.map((d) => d.y).sort((a, b) => a - b), q3 = ys[Math.floor((ys.length - 1) * 0.75)], meY = Math.max(0, ...dots.filter((d) => d.me).map((d) => d.y)); return niceTop(Math.min(ys[ys.length - 1], Math.max(q3 * 2, meY * 1.5, 1))); };
+// Dots: price across, sales a day up. The seller in the accent colour, everyone else gray.
+function dotChart(dots, { label } = {}) {
+  // The side scale covers the seller and most shops. A shop far above it is pinned to the top edge as a ring, and counted in words.
+  const my = niceTopOf(dots), mx = niceTop(Math.max(...dots.map((d) => d.x)));
+  const W = 328, H = 210, L = room(num(my)), R = 12, T = 16, B = 36, over = dots.filter((d) => d.y > my).length;
+  const X = (v) => L + (v / mx) * (W - L - R), Y = (v) => H - B - (Math.min(v, my) / my) * (H - T - B), svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label }), pts = [];
+  for (const g of [0, my / 2, my]) svg.append(s("line", { x1: L, x2: W - R, y1: Y(g), y2: Y(g), stroke: "#e8e0d6", "stroke-width": 1 }), Object.assign(s("text", { x: L - 6, y: Y(g) + 4, "text-anchor": "end" }), { textContent: num(g) }));
+  for (const [g, a] of [[0, "start"], [mx / 2, "middle"], [mx, "end"]]) svg.append(Object.assign(s("text", { x: X(g), y: H - 20, "text-anchor": a }), { textContent: usd(g) }));
+  svg.append(Object.assign(s("text", { x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle" }), { textContent: "Typical price" }));
+  for (const d of [...dots].sort((a, b) => (a.me ? 1 : 0) - (b.me ? 1 : 0))) { const x = X(d.x), y = Y(d.y), off = d.y > my;
+    svg.append(s("circle", { cx: x, cy: y, r: d.me ? 7 : 5, fill: off ? "#fff" : d.me ? "#d5641c" : "#6b645c", "fill-opacity": d.me || off ? 1 : 0.75, stroke: off ? "#6b645c" : "#fff", "stroke-width": 2 })); pts.push({ x, y, d }); }
+  const box = frame(svg, W, pts, (q) => [h("b", null, q.d.me ? "You" : q.d.shop), ` · ${usd(q.d.x)} · ${num(q.d.y)} a day`]);
+  box.dataset.over = String(over);
+  return box;
+}
+
+// The example's market file (listings and shop stats), fetched once when it is first needed.
+let MARKET = null, marketWait = null;
+function loadMarket() {
+  if (MARKET) return Promise.resolve(MARKET);
+  return (marketWait ||= new Promise((ok, bad) => {
+    const done = () => { const m = window.HB_MARKET; if (!m) return bad(new Error("The example's market file did not load.")); MARKET = { asOf: m.asOf, rows: m.rows.map(([id, shop, title, price, badge, seen]) => ({ id, shop, title, price, badge, seen, url: "https://www.etsy.com/listing/" + id })), stats: Object.fromEntries(Object.entries(m.stats).map(([k, [rate, trend]]) => [k, { rate, trend }])) }; ok(MARKET); };
+    if (window.HB_MARKET) return done();
+    const el = document.createElement("script"); el.src = "market.js"; el.onload = done; el.onerror = () => { marketWait = null; bad(new Error("The example's market file did not load. Check your connection and try again.")); }; document.head.append(el);
+  }));
+}
+const tq = () => (live.token ? "&t=" + live.token : "");
+async function askGap(q) {
+  if (LIVE) return api("/api/gap?q=" + encodeURIComponent(q) + tq());
+  const m = await loadMarket(), f = HB.search(m.rows, q);
+  if (!f.terms.length) throw new Error("Type what you might sell, for example: moss agate ring under 40.");
+  return { q, terms: f.terms, phrase: f.phrase, min: f.min, max: f.max, ...HB.gapSummary(f.rows, m.stats, { terms: f.terms, asOf: m.asOf }) };
+}
+async function askIdea(d, kind, value) {
+  if (LIVE) return api(`/api/idea?t=${live.token}&kind=${kind}&` + (kind === "price" ? "value=" : "q=") + encodeURIComponent(value));
+  const m = await loadMarket(), peers = d.explore.peers.map((p) => p.shop), set = new Set(peers);
+  if (!peers.length) return { lines: ["We have not found shops like yours yet, so there is nothing to test against."] };
+  return kind === "price" ? HB.priceIdea({ price: value, peerRows: m.rows.filter((r) => set.has(r.shop)), myRows: m.rows.filter((r) => r.shop === d.shop), shops: m.stats })
+    : HB.addIdea({ q: value, rows: m.rows, peers, shops: m.stats, asOf: m.asOf });
+}
+
+const VERDICT = { none: ["Nothing found", ""], thin: ["Too little to judge", ""], open: ["Looks open", "good"], unproven: ["Open, but unproven", ""], proven: ["Buyers are here", "good"], crowded: ["Crowded", "bad"], mixed: ["In between", ""] };
+let gapRes = null, gapBusy = false, gapErr = null, ideaRes = { price: null, add: null }, ideaErr = null, mine = { orders: null, listings: null, note: null, sample: false };
+const GAP_TRIES = ["christmas ornament", "leather wallet", "necklace under 30", "moss agate ring"];
+
+// The gap finder. Used on the start screen (anyone) and in Explore (members). redraw() repaints whichever holds it.
+function gapBox(redraw, member) {
+  const run = async (q) => { q = q.trim(); if (!q || gapBusy) return; state.gapQ = q; gapBusy = true; gapErr = null; redraw(); try { gapRes = await askGap(q); } catch (x) { gapErr = x.message; gapRes = null; } gapBusy = false; redraw(); keep(); };
+  const input = h("input", { class: "field", id: "gapInput", value: state.gapQ || "", autocomplete: "off", "aria-label": "What might you sell?", placeholder: "moss agate ring under 40" });
+  const out = [h("h2", null, "Find a gap"), h("p", { class: "muted" }, "Type what you might sell. Add a material, a style or a price. We count the listings we hold that match and tell you what they show."),
+    h("form", { class: "row", on: { submit: (e) => { e.preventDefault(); run(input.value); } } }, input, h("button", { class: "btn", type: "submit" }, gapBusy ? "Looking…" : "Look")),
+    !gapRes && !gapBusy && h("div", { class: "opts" }, GAP_TRIES.map((t) => h("button", { class: "opt", type: "button", on: { click: () => run(t) } }, t)))];
+  if (gapErr) out.push(h("p", { style: "color:var(--bad)", role: "alert" }, gapErr));
+  const g = gapRes;
+  if (g && !gapBusy) {
+    const [word, tone] = VERDICT[g.verdict] || VERDICT.mixed;
+    out.push(h("div", { "aria-live": "polite", style: "display:flex;flex-direction:column;gap:10px" },
+      h("p", { class: "small muted" }, `"${g.phrase || g.terms.join(" ")}"` + (g.min != null || g.max != null ? ` · ${g.min != null ? "from " + usd(g.min) : ""}${g.min != null && g.max != null ? " " : ""}${g.max != null ? "up to " + usd(g.max) : ""}` : "") + (g.live ? " · live from Etsy" : g.asOf ? ` · listings we read up to ${nice(g.asOf)}` : "")),
+      h("span", { class: "pill " + tone, style: "font-size:17px;padding:6px 14px" }, word), g.lines.map((l) => h("p", null, l))));
+    if (g.bands && g.bands.length >= 2 && g.listings >= 5) out.push(h("h3", { style: "font-size:16px" }, "Where the prices sit"),
+      colChart(g.bands.map((b) => ({ label: b.hi == null ? usd(b.lo) + "+" : "<" + usd(b.hi).replace(".00", ""), v: b.listings, v2: b.badged, full: b.label })), { label: "Listings by price: " + g.bands.map((b) => `${b.label}: ${b.listings} listings, ${b.badged} with a badge`).join("; "), every: g.bands.length > 6 ? 2 : 1,
+        tipOf: (q) => [h("b", null, q.b.full), ` · ${q.b.v} listings, ${q.b.v2} badged`] }),
+      h("div", { class: "key" }, h("span", null, h("i", { style: "background:#b9b0a4" }), "All matching listings"), h("span", null, h("i", { style: "background:#d5641c" }), "With an Etsy badge")),
+      tableOf(["Price", "Listings", "With a badge", "Shops"], g.bands.map((b) => [b.label, String(b.listings), String(b.badged), String(b.shops)])));
+    if (g.narrower && g.narrower.length) out.push(h("h3", { style: "font-size:16px" }, "Make it narrower"), h("p", { class: "small muted" }, "Words that often sit beside yours. Tap one to add it."),
+      h("div", { class: "opts" }, g.narrower.slice(0, 6).map((c) => h("button", { class: "opt", type: "button", on: { click: () => run(state.gapQ + " " + c.term) } }, `${c.term} · ${c.badged} of ${c.listings} badged`))));
+    if (g.examples && g.examples.length) out.push(h("h3", { style: "font-size:16px" }, "What matched"), g.examples.map((w) => h("div", { class: "win" }, w.badge && h("span", { class: "badge" }, `${w.badge} on Etsy`),
+      /^https:\/\/www\.etsy\.com\//.test(w.url || "") ? h("a", { href: w.url, rel: "noopener" }, w.title) : h("b", null, w.title), h("span", { class: "small muted" }, [w.price != null && usd(w.price), w.shop].filter(Boolean).join(" · ")))));
+    if ((g.verdict === "thin" || g.verdict === "none") && !g.live && member) {
+      const on = LIVE ? live.home && live.home.liveSearch : false;
+      out.push(h("button", { class: "btn quiet", type: "button", disabled: !on, on: { click: async () => { gapBusy = true; redraw(); try { gapRes = await api("/api/live?q=" + encodeURIComponent(state.gapQ) + tq()); gapErr = null; } catch (x) { gapErr = x.message; } gapBusy = false; redraw(); } } }, "Search Etsy live for this"),
+        h("p", { class: "small muted" }, on ? "Runs one fresh Etsy search. You have three a day." : LIVE ? "Live Etsy search is not switched on yet." : "A live Etsy search runs here for members, three a day. It is switched off in this example."));
+    }
+    out.push(h("p", { class: "small muted" }, "A badge is Etsy's own Bestseller or Popular now mark. We only know the listings our panel has read, so a count here is a floor, not all of Etsy."));
+  }
+  return h("div", { class: "card", id: "gapCard" }, out);
+}
+
+function numbersTab(d) {
+  const x = d.explore, out = [];
+  if (x.history.length >= 2) out.push(h("div", { class: "card" }, h("h2", null, "Your sales, day by day"),
+    lineChart(x.history.map((p) => ({ date: p.date, v: p.sales })), { label: "Sales per day: " + x.history.map((p) => `${nice(p.date)}: ${p.sales}`).join(", ") }),
+    h("p", { class: "small muted" }, "About one day of sales per point, measured from one morning's reading to the next. Where the line breaks, we had no reading."),
+    tableOf(["Day", "Sales"], [...x.history].reverse().map((p) => [`${wd(p.date)} ${nice(p.date)}`, String(p.sales)]))));
+  else out.push(h("div", { class: "card" }, h("h2", null, "Your sales, day by day"), h("p", null, "This chart starts once we have two days of readings in a row for your shop.")));
+  if (x.rankHistory.length >= 2) { const worst = Math.max(...x.rankHistory.map((p) => p.rank), 3);
+    out.push(h("div", { class: "card" }, h("h2", null, "Your rank, day by day"),
+      lineChart(x.rankHistory.map((p) => ({ date: p.date, v: p.rank })), { invert: true, top: worst, fmt: (v) => String(Math.round(v)), label: "Rank among shops like yours: " + x.rankHistory.map((p) => `${nice(p.date)}: ${p.rank} of ${p.of}`).join(", ") }),
+      h("p", { class: "small muted" }, "Higher on the chart is better. Rank is by sales a day over the week before each date, among shops that sell what you sell."),
+      tableOf(["Day", "Rank", "Out of"], [...x.rankHistory].reverse().map((p) => [`${wd(p.date)} ${nice(p.date)}`, "#" + p.rank, String(p.of)])))); }
+  out.push(fileCard());
+  return out;
+}
+
+// The seller's own Etsy file. Read here, in the browser. Nothing from it is sent, saved or put in the page's saved state.
+const SAMPLE = () => { const rows = ["Sale Date,Item Name,Buyer,Quantity,Price,Item Total,Currency,Listing ID,Ship Name,Ship Address1"], add = (dt, item, q, p) => rows.push(`${dt},"${item}",Sample Buyer,${q},${p.toFixed(2)},${(q * p).toFixed(2)},USD,1,Sample Buyer,1 Sample Street`);
+  for (let w = 0; w < 13; w++) { const t = Date.UTC(2026, 8, 21 + w * 7), us = (o) => { const x = new Date(t + o * 86400000); return `${String(x.getUTCMonth() + 1).padStart(2, "0")}/${String(x.getUTCDate()).padStart(2, "0")}/26`; };
+    add(us(0), "Sample: Birth Flower Necklace, Gold", 2 + (w > 8 ? 3 : 0), 34); add(us(3), "Sample: Birth Flower Necklace, Gold", 1 + (w % 3), 34); add(us(5), "Sample: Initial Ring, Silver", 1 + (w % 2), 22);
+    if (w < 5) add(us(2), "Sample: Beaded Anklet", 2, 12); if (w > 9) add(us(6), "Sample: Gift Box Add-on", 3, 6); }
+  return rows.join("\n"); };
+function takeFile(text, sample) {
+  const f = HB.readEtsyFile(text);
+  if (f.kind === "orders") { mine.orders = f.rows; mine.sample = !!sample; mine.note = f.skipped ? `${f.skipped} ${f.skipped === 1 ? "row" : "rows"} could not be read and ${f.skipped === 1 ? "was" : "were"} left out.` : null; }
+  else if (f.kind === "listings") { mine.listings = f.rows; mine.note = mine.orders ? null : "That is your listings file. Add your Order Items file too and we can show which listings never sold."; }
+  else mine.note = f.why || "That does not look like an Etsy file.";
+  draw();
+}
+function fileCard() {
+  const pick = h("input", { type: "file", accept: ".csv,text/csv", id: "etsyFile", "aria-label": "Choose your Etsy file", style: "font-size:16px;max-width:100%", on: { change: async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 30e6) { mine.note = "That file is over 30 MB. Download a single year from Etsy and try that."; draw(); return; } takeFile(await f.text(), false); } } });
+  const out = [h("h2", null, "Your own Etsy sales file"),
+    h("p", null, "We can only see your public sales count. Your own file shows which listings bring the money."),
+    h("p", null, h("b", null, "The file is read on this device. It is never sent to us."), " It holds your buyers' names and addresses, and those are thrown away as it is read.")];
+  if (!mine.orders) out.push(h("div", { class: "drop" }, h("ol", { class: "steps small" }, h("li", null, "On Etsy, open Shop Manager, then Settings, then Options."), h("li", null, "Tap Download Data. Choose Order Items and a year. Download the file."), h("li", null, "Choose that file here.")), pick,
+    h("button", { class: "link", type: "button", id: "sampleBtn", on: { click: () => takeFile(SAMPLE(), true) } }, "No file handy? Try a made-up sample")));
+  if (mine.note) out.push(h("p", { role: "status" }, h("b", null, mine.note)));
+  if (mine.orders) {
+    const sum = HB.ordersSummary(mine.orders, mine.listings), cur = (v) => { try { return new Intl.NumberFormat("en-US", { style: "currency", currency: sum.currency, maximumFractionDigits: 0 }).format(v); } catch (e) { return num(v) + " " + sum.currency; } };
+    if (mine.sample) out.push(h("span", { class: "pill bad" }, "Made-up sample, not a real shop"));
+    out.push(sum.lines.map((l) => h("p", null, l)));
+    if (sum.ok && sum.weeks.length >= 2) out.push(h("h3", { style: "font-size:16px" }, "Money in, week by week" + (mine.sample ? " (made-up sample)" : "")),
+      colChart(sum.weeks.map((w) => ({ label: nice(w.week), v: w.revenue, units: w.units })), { fmt: (v) => (v >= 1000 ? Math.round(v / 100) / 10 + "k" : String(Math.round(v))), every: Math.ceil(sum.weeks.length / 4), label: "Revenue by week: " + sum.weeks.map((w) => `week of ${nice(w.week)}: ${cur(w.revenue)}`).join(", "),
+        tipOf: (q) => [h("b", null, cur(q.b.v)), ` · week of ${q.b.label} · ${q.b.units} items`] }),
+      tableOf(["Week of", "Money in", "Items"], [...sum.weeks].reverse().map((w) => [nice(w.week), cur(w.revenue), String(w.units)])));
+    if (sum.ok) out.push(h("h3", { style: "font-size:16px" }, "Your best listings"), h("div", { class: "scroll" }, h("table", { id: "topItems" }, h("thead", null, h("tr", null, ["Listing", "Items", "Money in"].map((t) => h("th", { scope: "col" }, t)))),
+      h("tbody", null, sum.top.map((t) => h("tr", null, h("td", null, t.item, h("div", { class: "sharebar", title: Math.round(t.share * 100) + "% of your money in" }, h("i", { style: `width:${Math.max(2, Math.round(t.share * 100))}%` })), h("small", null, Math.round(t.share * 100) + "% of your money in")), h("td", null, String(t.units)), h("td", null, cur(t.revenue))))))));
+    if (sum.quiet.length) out.push(h("h3", { style: "font-size:16px" }, "Used to sell, now quiet"), sum.quiet.map((q) => h("p", null, q.item, h("span", { class: "small muted" }, ` · ${q.units} sold, last on ${nice(q.last)}`))));
+    if (sum.unsold.length) out.push(h("h3", { style: "font-size:16px" }, "For sale, never sold in this period"), sum.unsold.slice(0, 10).map((u) => h("p", null, u.title, u.price != null && h("span", { class: "small muted" }, " · " + usd(u.price)))), sum.unsold.length > 10 && h("p", { class: "small muted" }, `and ${sum.unsold.length - 10} more`));
+    if (!mine.listings && !mine.sample) out.push(h("div", { class: "drop" }, h("p", { class: "small" }, "Add your Currently for Sale Listings file from the same Etsy page and we will show which listings never sold."), pick));
+    out.push(h("button", { class: "btn quiet", type: "button", id: "forgetFile", on: { click: () => { mine = { orders: null, listings: null, note: null, sample: false }; draw(); } } }, "Remove my file"),
+      h("p", { class: "small muted" }, "Closing or reloading this page also removes it. Nothing was stored."));
+  }
+  return h("div", { class: "card", id: "fileCard" }, out);
+}
+
+function marketTab(d) {
+  const x = d.explore, me = { ...x.me, me: true }, all = [me, ...x.peers], out = [];
+  if (!x.peers.length) return [h("div", { class: "card" }, h("h2", null, "Shops like yours"), h("p", null, "We have not found shops that sell what you sell yet. This fills in once we have read more of your listings."))];
+  const dots = all.filter((r) => r.rate != null && r.price != null).map((r) => ({ shop: r.shop, x: r.price, y: r.rate, me: r.me }));
+  if (dots.length >= 4) out.push(h("div", { class: "card" }, h("h2", null, "Price against sales"), dotChart(dots, { label: "Typical price and sales a day for you and shops like yours: " + dots.map((p) => `${p.me ? "you" : p.shop} ${usd(p.x)}, ${num(p.y)} a day`).join("; ") }),
+    h("div", { class: "key" }, h("span", null, h("i", { style: "background:#d5641c" }), "You"), h("span", null, h("i", { style: "background:#6b645c" }), "Shops like yours"), h("span", null, "Up the side: sales a day")),
+    (() => { const n = dots.filter((p) => p.y > niceTopOf(dots)).length; return h("p", { class: "small muted" }, "Each dot is one shop. Tap a dot to see which." + (n ? ` ${n} ${n === 1 ? "shop sells" : "shops sell"} more than fits on this chart. ${n === 1 ? "It is" : "They are"} the open ${n === 1 ? "ring" : "rings"} along the top, with the real ${n === 1 ? "number" : "numbers"} in the table below.` : "")); })()));
+  const f = state.mFilter || "all", key = state.mSort || "rate", dir = state.mDir || -1, txt = (state.mText || "").toLowerCase();
+  const keepRow = (r) => r.me || ((f === "all" || (f === "growing" && r.trend > 0) || (f === "ahead" && r.rate != null && me.rate != null && r.rate > me.rate) || (f === "cheaper" && r.price != null && me.price != null && r.price < me.price)) && (!txt || r.shop.toLowerCase().includes(txt)));
+  const rows = all.filter(keepRow).sort((a, b) => { const av = a[key], bv = b[key]; if (av == null && bv == null) return 0; if (av == null) return 1; if (bv == null) return -1; return key === "shop" ? dir * av.localeCompare(bv) : dir * (av - bv); });
+  const head = (k, label) => h("th", { scope: "col", "aria-sort": key === k ? (dir < 0 ? "descending" : "ascending") : "none" }, h("button", { type: "button", on: { click: () => { if (state.mSort === k || (!state.mSort && k === "rate")) state.mDir = -dir; else { state.mSort = k; state.mDir = k === "shop" ? 1 : -1; } draw(); keep(); } } }, label + (key === k ? (dir < 0 ? " ↓" : " ↑") : "")));
+  const opt = (k, label) => h("button", { class: "opt", type: "button", "aria-pressed": String(f === k), on: { click: () => { state.mFilter = k; draw(); keep(); } } }, label);
+  const search = h("input", { class: "field", id: "mText", value: state.mText || "", placeholder: "Filter by shop name", "aria-label": "Filter by shop name", autocomplete: "off", on: { input: (e) => { state.mText = e.target.value; const pos = e.target.selectionStart; draw(); const n = $("mText"); n.focus(); n.setSelectionRange(pos, pos); } } });
+  out.push(h("div", { class: "card" }, h("h2", null, `You and ${x.peers.length} shops like yours`), h("div", { class: "opts" }, opt("all", "All"), opt("growing", "Growing"), opt("ahead", "Selling more than me"), opt("cheaper", "Cheaper than me")), search,
+    h("div", { class: "scroll" }, h("table", { id: "peerTable" }, h("thead", null, h("tr", null, head("shop", "Shop"), head("rate", "Sales a day"), head("trend", "Week"), head("price", "Price"))),
+      h("tbody", null, rows.map((r) => h("tr", { class: r.me ? "me" : null }, h("td", null, r.me ? "You" : r.shop, h("small", null, [r.listings != null && `${r.listings} listings seen`, r.shared].filter(Boolean).join(" · "))), h("td", null, num(r.rate)), h("td", { class: r.trend > 0 ? "up" : r.trend < 0 ? "down" : null }, pct(r.trend)), h("td", null, usd(r.price))))))),
+    rows.length === 1 && h("p", { class: "muted" }, "No shop matches that filter."),
+    h("p", { class: "small muted" }, "Sales a day is over each shop's last week. Week is that week against the one before. Price is the middle price of the listings we have seen. A dash means we could not measure it.")));
+  // shops the seller chose to follow
+  const list = LIVE ? (live.home && live.home.watch) || [] : state.watch || [], got = new Map((x.watch || []).map((w) => [w.shop.toLowerCase(), w])), err = h("p", { style: "color:var(--bad)", "aria-live": "polite" });
+  const change = async (shop, on) => {
+    if (LIVE) { try { live.home.watch = (await api("/api/watch", { t: live.token, shop, on })).watch; draw(); } catch (e) { err.textContent = e.message; } return; }
+    const clean = shop.trim().replace(/^.*etsy\.com\/shop\//i, "").replace(/[/?#].*$/, "");
+    if (!/^[A-Za-z0-9]{2,40}$/.test(clean)) { err.textContent = "Type the shop's name, letters and numbers only."; return; }
+    let w = (state.watch || []).filter((s) => s.toLowerCase() !== clean.toLowerCase()); if (on !== false) { if (w.length >= 5) { err.textContent = "You can follow five shops. Remove one first."; return; } w.push(clean); }
+    state.watch = w; draw(); keep();
+  };
+  const input = h("input", { class: "field", id: "watchInput", placeholder: "Another shop's name", "aria-label": "Another shop's name", autocomplete: "off", autocapitalize: "off" });
+  out.push(h("div", { class: "card" }, h("h2", null, "Shops you follow"), h("p", { class: "muted" }, "Add up to five shops of your choice. We read them every morning from then on."),
+    list.map((sname) => { const w = got.get(sname.toLowerCase()) || (MARKET && MARKET.stats[sname] ? { rate: MARKET.stats[sname].rate, trend: MARKET.stats[sname].trend } : null);
+      return h("div", { class: "rung" }, h("b", null, sname), h("span", null, w && w.rate != null ? `${num(w.rate)} a day · ${pct(w.trend)}` : "numbers start tomorrow morning", " ", h("button", { class: "link", type: "button", style: "min-height:0;padding:0 0 0 8px", "aria-label": "Stop following " + sname, on: { click: () => change(sname, false) } }, "Remove"))); }),
+    h("form", { class: "row", on: { submit: (e) => { e.preventDefault(); if (input.value.trim()) change(input.value, true); } } }, input, h("button", { class: "btn", type: "submit" }, "Follow")), err));
+  return out;
+}
+
+function ideaTab(d) {
+  const ask = async (kind, value) => { ideaErr = null; ideaRes[kind] = { busy: true }; draw(); try { ideaRes[kind] = { ...(await askIdea(d, kind, value)), asked: value }; } catch (x) { ideaRes[kind] = null; ideaErr = x.message; } draw(); };
+  const res = (r) => r && !r.busy && h("div", { "aria-live": "polite", style: "display:flex;flex-direction:column;gap:10px" }, r.lines.map((l, i) => h("p", i === r.lines.length - 1 && r.lines.length > 2 ? { class: "small muted" } : null, l)));
+  const price = h("input", { class: "field", id: "ideaPrice", inputmode: "decimal", placeholder: d.explore.me.price != null ? String(d.explore.me.price) : "25", "aria-label": "A price to test, in dollars", value: state.ideaPrice || "" });
+  const add = h("input", { class: "field", id: "ideaAdd", placeholder: "gift box", "aria-label": "Something you might add", autocomplete: "off", value: state.ideaAdd || "" });
+  return [
+    h("div", { class: "card", id: "priceIdea" }, h("h2", null, "What if I priced at…"), h("p", { class: "muted" }, "Type a price. We check it against every listing from the shops like yours."),
+      h("form", { class: "row", on: { submit: (e) => { e.preventDefault(); const v = price.value.replace(/[^0-9.]/g, ""); if (!v) return; state.ideaPrice = v; keep(); ask("price", v); } } }, price, h("button", { class: "btn", type: "submit" }, ideaRes.price && ideaRes.price.busy ? "Checking…" : "Check")), res(ideaRes.price)),
+    h("div", { class: "card", id: "addIdea" }, h("h2", null, "What if I added…"), h("p", { class: "muted" }, "Type a product you are thinking of. We check which shops like yours already sell it, and how the whole market for it looks."),
+      h("form", { class: "row", on: { submit: (e) => { e.preventDefault(); const v = add.value.trim(); if (!v) return; state.ideaAdd = v; keep(); ask("add", v); } } }, add, h("button", { class: "btn", type: "submit" }, ideaRes.add && ideaRes.add.busy ? "Checking…" : "Check")), res(ideaRes.add)),
+    ideaErr && h("p", { style: "color:var(--bad)", role: "alert" }, ideaErr),
+    h("p", { class: "small muted" }, "These answers describe shops that already do it. They are counts, not forecasts.")];
+}
+
+// Connect the seller's own AI assistant. The address is their private link in another form, so it is treated the same way.
+function aiTab(d) {
+  const on = LIVE && live.home && live.home.connector, addr = LIVE && live.token ? `${API_BASE || location.origin}/mcp/${live.token}` : null, done = h("p", { class: "small muted", "aria-live": "polite" });
+  const ASKS = ["How is my shop doing today, and what should I do?", "Who is ahead of me this week, and what do they charge?", "Is there a gap for leather wallets under $40?", "What if I priced at $30?", "Should I add gift boxes?"];
+  return [h("div", { class: "card", id: "aiCard" }, h("h2", null, "Ask your own AI"),
+    h("p", null, "If you use an AI assistant such as Claude or ChatGPT, it can read your Etsy Pulse page and answer in plain words. You do not need this. Everything it can see is already on this page."),
+    !LIVE && h("p", null, h("b", null, "In this example there is no address to copy."), " When you start, your own address appears here."),
+    LIVE && !on && h("p", null, h("b", null, live.home?.emailOff ? "This turns on while your page is running." : "This turns on once your email is confirmed and your page is running.")),
+    on && h("input", { class: "field", id: "aiAddr", readonly: true, value: addr, "aria-label": "Your connector address", style: "font-size:14px", on: { focus: (e) => e.target.select() } }),
+    on && h("button", { class: "btn", type: "button", id: "aiCopy", on: { click: async () => { try { await navigator.clipboard.writeText(addr); done.textContent = "Copied."; } catch (e) { done.textContent = "Press and hold the address to copy it."; } } } }, "Copy my address"), on && done,
+    h("ol", { class: "steps" }, h("li", null, "Copy your address."), h("li", null, "In your AI app, find where you add a connector. It may be called a custom connector or an MCP server."), h("li", null, "Paste the address and save. Then ask it about your shop.")),
+    h("p", { class: "small muted" }, "Keep the address private. Anyone who has it can read your page, the same as your private link. Your AI can only read. It cannot change anything here.")),
+    h("div", { class: "card" }, h("h2", null, "Things to ask it"), ASKS.map((a) => h("p", null, "“" + a + "”")),
+      h("p", { class: "small muted" }, "It answers from the same numbers you see here. Up to 200 questions a day."))];
+}
+const XTABS = [["numbers", "My numbers"], ["market", "My market"], ["gap", "Find a gap"], ["idea", "Test an idea"], ["ai", "Ask my AI"]];
+function drawExplore(d) {
+  const box = $("tab-explore"), cur = state.x || "numbers";
+  if (!d.explore) { box.replaceChildren(h("div", { class: "card" }, h("h2", null, "Explore"), h("p", null, "Your charts and market are built each morning. They will be here tomorrow.")), gapBox(draw, true)); return; }
+  const seg = h("div", { class: "seg", role: "group", "aria-label": "Explore" }, XTABS.map(([k, label]) => h("button", { type: "button", "aria-pressed": String(cur === k), "data-x": k, on: { click: () => { state.x = k; draw(); keep(); } } }, label)));
+  const body = cur === "market" ? marketTab(d) : cur === "gap" ? [gapBox(draw, true)] : cur === "idea" ? ideaTab(d) : cur === "ai" ? aiTab(d) : numbersTab(d);
+  box.replaceChildren(seg, ...body);
+}
+
+// ---- frame -------------------------------------------------------------------------------------------
+function current() {
+  if (!LIVE) return DATA.shops[state.shop];
+  const r = live.home, base = r.home || { shop: r.shop, card: r.card };
+  const banner = r.state === "new" ? "Check your email and tap the link to start your morning notes." : r.state === "stopped" ? "Your notes are stopped. Nothing is being charged." : r.state === "paid" ? null : null;
+  return { ...base, shop: r.shop, card: base.card || r.card, banner, explore: base.explore || null,
+    emails: r.notes.map((n) => ({ day: n.day, date: dateOfDay(n.day), subject: n.subject, lines: n.lines, teach: n.teach, send: true })), ask: r.ask };
+}
+function draw() {
+  // The page as served is the live page. Example wording is added here, only when example data is present,
+  // so a reader that does not run scripts (a search engine, a link preview, an AI) never sees the live site called an example.
+  $("tag").hidden = LIVE;
+  if (!LIVE) { $("tag").textContent = `Example · real data to ${nice(DATA.asOf)}`; $("tag").title = `Real readings from the Etsy Pulse panel, up to ${nice(DATA.asOf)}, ${DATA.asOf.slice(0, 4)}`; $("foot").textContent = `Example built from public Etsy sales counts read by the Etsy Pulse panel up to ${nice(DATA.asOf)}, ${DATA.asOf.slice(0, 4)}. Emails and payments are switched off here. Etsy Pulse is not affiliated with Etsy, Inc.`; }
+  $("start").hidden = state.joined; $("home").hidden = !state.joined; $("tabs").hidden = !state.joined;
+  if (!state.joined) { if (!LIVE && !$("shopInput").value && !state.typed) $("shopInput").value = state.shop; drawStart(); $("gapStart").replaceChildren(gapBox(draw, false)); return; }
+  $("gapStart").replaceChildren();
+  const d = current();
+  $("homeShop").textContent = d.shop; $("change").hidden = LIVE;
+  drawToday(d); drawExplore(d); drawWeek(d); drawShare(d);
+  for (const b of document.querySelectorAll("nav.tabs button")) { const on = b.dataset.tab === state.tab; b.setAttribute("aria-selected", String(on)); $("tab-" + b.dataset.tab).hidden = !on; }
+}
+async function lookup(raw) {
+  try { live.lookup = await api("/api/card?shop=" + encodeURIComponent(raw)); } catch (x) { live.lookup = { error: x.message }; }
+  live.msg = null; drawStart();
+}
+async function start(saved) {
+  for (const b of document.querySelectorAll("nav.tabs button")) b.addEventListener("click", () => { state.tab = b.dataset.tab; draw(); keep(); window.scrollTo(0, 0); });
+  $("change").addEventListener("click", () => { state.joined = false; state.answer = null; state.open = 7; draw(); keep(); window.scrollTo(0, 0); });
+  $("findForm").addEventListener("submit", (e) => {
+    e.preventDefault(); const raw = $("shopInput").value.trim(); if (!raw) return;
+    if (LIVE) { lookup(raw); return; }
+    const hit = find(raw); if (hit) { state.shop = hit; state.typed = null; } else state.typed = raw.slice(0, 40); drawStart(); keep();
+  });
+  if (!LIVE) { if (saved && saved.shop && DATA.shops[saved.shop]) state = { ...state, ...saved }; draw(); keep(); return; }
+  const mh = location.pathname.match(/^\/h\/([0-9a-f]{48})$/) || location.hash.match(/^#t=([0-9a-f]{48})(?:&(?:confirmed|paid)=1)?$/), ms = location.pathname.match(/^\/s\/([A-Za-z0-9]{2,40})$/) || location.hash.match(/^#s=([A-Za-z0-9]{2,40})$/);
+  if (mh) {
+    live.token = mh[1];
+    try { live.home = await api("/api/home?t=" + live.token); state.joined = true; state.open = live.home.notes.length ? live.home.notes[live.home.notes.length - 1].day : 0; }
+    catch (x) { live.lookup = { error: x.message }; }
+  }
+  draw();
+  if (ms) { $("shopInput").value = ms[1]; lookup(ms[1]); }
+}
+if (!LIVE && window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
