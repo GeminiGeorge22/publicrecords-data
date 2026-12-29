@@ -1,0 +1,11 @@
+rank,shop_name,shop_url,category,sales_7d_delta,sales_total,gain_pct_of_lifetime,days_observed
+1,PaperSceneCo,https://www.etsy.com/shop/PaperSceneCo,unknown,9004,462849,1.95,7
+2,BinCOArt,https://www.etsy.com/shop/BinCOArt,unknown,8668,75025,11.55,33
+3,OldForkHandmade,https://www.etsy.com/shop/OldForkHandmade,unknown,8115,9085,89.32,32
+4,OuferJewelry,https://www.etsy.com/shop/OuferJewelry,unknown,5240,802455,0.65,7
+5,PawtraitDesignArt,https://www.etsy.com/shop/PawtraitDesignArt,unknown,5219,167014,3.12,38
+6,FootballGiftsUK,https://www.etsy.com/shop/FootballGiftsUK,unknown,4848,33882,14.31,40
+7,CaitlynMinimalist,https://www.etsy.com/shop/CaitlynMinimalist,jewellery > jewellery sets,4565,3931219,0.12,7
+8,SeedCult,https://www.etsy.com/shop/SeedCult,unknown,4506,1079992,0.42,7
+9,SilverRainSilver,https://www.etsy.com/shop/SilverRainSilver,unknown,4431,2286275,0.19,7
+10,WarungBeads,https://www.etsy.com/shop/WarungBeads,unknown,4348,1759134,0.25,7
