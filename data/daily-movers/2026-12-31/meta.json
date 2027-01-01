@@ -1,0 +1,17 @@
+{
+  "snapshot_date": "2026-12-31",
+  "window_days": 1,
+  "from_date": "2026-12-30",
+  "to_date": "2026-12-31",
+  "snapshot_sha256": "23e8749263281d631de2003d82b633bfd35e97b7a47837ed60bbc911e7fb0459",
+  "rows": {
+    "movers": 10,
+    "pct": 10,
+    "niches": 0,
+    "rising": 10
+  },
+  "rising_max_total_sales": 999,
+  "pct_min_base_sales": 1000,
+  "method": "Sales added = a shop's public Etsy sales counter on 2026-12-31 minus the same counter 1 day(s) earlier, both read exactly on those dates. No scaling. Shops without both reads, with rounded counters, a counter that went down, or an implausible jump are left out.",
+  "generated_at": "2027-01-01T12:00:35+00:00"
+}
