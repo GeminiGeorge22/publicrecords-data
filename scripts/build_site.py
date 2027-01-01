@@ -694,12 +694,14 @@ competitors' shops, right here: charts, plain-English takeaways and a spreadshee
 def homebase_cta():
     if not os.path.isfile(os.path.join(ROOT, "home", "index.html")):
         return ""
-    return ('<div id="homebase-cta" style="margin:20px 0;padding:16px 18px;background:#fff;color:#1f1d1a;border-radius:14px;'
+    # Old-theme styling (Mark, 2027-01-01 17:10 ET): white card like the site's KPI cards, dark button like the hero "Get my report" button.
+    return ('<div id="homebase-cta" style="margin:18px 0 0;padding:16px 18px;background:#fff;color:#17171a;border-radius:16px;'
+            'box-shadow:0 8px 24px rgba(80,20,0,.25);'
             'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">'
-            '<div style="flex:1 1 260px"><div style="font-size:19px;font-weight:800">Free seller home base for your Etsy shop</div>'
-            '<div style="font-size:15px;margin-top:3px">See your sales and rank during a free week. No email, card, or password needed.</div></div>'
-            '<a href="/home/" style="display:inline-block;background:#b04f10;color:#fff;font-weight:800;padding:12px 18px;'
-            'border-radius:10px;text-decoration:none">Start your free week &rarr;</a></div>')
+            '<div style="flex:1 1 260px"><div style="font-size:19px;font-weight:850;letter-spacing:-.01em">Free seller home base for your Etsy shop</div>'
+            '<div style="font-size:15px;margin-top:3px;color:#62626b">See where your shop ranks among shops that sell the same things, free for a week. No email, card, or password needed.</div></div>'
+            '<a href="/home/" style="display:inline-block;background:#17171a;color:#fff;font-weight:850;font-size:17px;padding:14px 20px;'
+            'border-radius:14px;text-decoration:none;white-space:nowrap">Start your free week &rarr;</a></div>')
 
 
 def hero_cta():

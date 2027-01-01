@@ -6,13 +6,17 @@
 <title>Etsy Pulse home base</title>
 <meta name="description" content="See where your Etsy shop ranks among shops that sell the same things. Free to look up, with a short note each morning, sales and rank charts, a gap finder and an idea tester. Not affiliated with Etsy, Inc.">
 <link rel="canonical" href="https://www.etsypulse.ca/home/">
-<meta name="claude:search" content="The Etsy Pulse home base for Etsy sellers. Type a shop name to see where it ranks among shops that sell the same things, then open its daily page: a short morning note, sales tiles, rank ladder, market comparison, what is selling for shops ahead, the seven emails of a free week and the day-8 question. The Explore tab adds sales and rank charts, a sortable table of similar shops, a gap finder that counts matching listings by price, an idea tester for a price or a new product, a reader for the seller's own Etsy sales file that works on the device, and a way to connect the seller's own AI assistant. Warm paper background with an orange accent, built for a phone. Uses real panel readings up to Dec 17, 2026.">
+<meta name="theme-color" content="#FD5E02">
+<link rel="icon" href="/assets/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="claude:search" content="The Etsy Pulse home base for Etsy sellers. Type a shop name to see where it ranks among shops that sell the same things, then open its daily page: a short morning note, sales tiles, rank ladder, market comparison, what is selling for shops ahead, the seven emails of a free week and the day-8 question. The Explore tab adds sales and rank charts, a sortable table of similar shops, a gap finder that counts matching listings by price, an idea tester for a price or a new product, a reader for the seller's own Etsy sales file that works on the device, and a way to connect the seller's own AI assistant. Light background with the Etsy Pulse orange, built for a phone. Uses real panel readings up to Dec 17, 2026.">
 <style>
-/* Etsy Pulse brand tokens, taken from the live storefront. One light theme by choice. Layout: one phone-width column. */
-:root{--bg:#faf7f2;--card:#fff;--ink:#1f1d1a;--muted:#6b645c;--accent:#d5641c;--accent2:#b04f10;--line:#e8e0d6;--good:#2c6e49;--bad:#a12a1e;--soft:#f3ece2;color-scheme:light}
+/* Etsy Pulse brand tokens, matched to the old Etsy Pulse site theme (Mark, 2027-01-01 17:10 ET). One light theme by choice. Layout: one phone-width column. */
+:root{--link:#c2410c}
+:root{--bg:#fafaf9;--card:#fff;--ink:#17171a;--muted:#62626b;--accent:#FD5E02;--accent2:#c2410c;--line:#ececee;--good:#2c6e49;--bad:#a12a1e;--soft:#fff1e8;color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif}
 main{max-width:560px;margin:0 auto;padding:16px 16px 120px;display:flex;flex-direction:column;gap:16px}
 h1,h2,h3,p{margin:0}h1,h2{text-wrap:balance}
 button,input{font:inherit;color:inherit}
@@ -27,14 +31,19 @@ button,input{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:560px;margin:0 auto;padding:14px 16px 0}
-.brand{font-weight:800;font-size:19px;letter-spacing:-.01em}.brand b{color:var(--accent2)}
+.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .topin{display:flex;align-items:center;gap:12px;max-width:1080px;margin:0 auto;padding:0 16px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.01em;color:var(--ink)}
+.brand img{width:30px;height:30px;border-radius:8px}.brand:hover{text-decoration:none}
+.top .tag{margin-left:auto}.top .tag[hidden]+.back{margin-left:auto}
+.back{font-size:14px;font-weight:600;color:var(--link);white-space:nowrap}
 .tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent2);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
 </style>
-<header class="top">
-  <div class="brand">Etsy <b>Pulse</b></div>
+<header class="top"><div class="topin">
+  <a class="brand" href="/"><img src="/assets/logo-96.png" alt="" width="30" height="30">Etsy Pulse</a>
   <div class="tag" id="tag" hidden></div>
-</header>
+  <a class="back" href="/">Etsy Pulse home</a>
+</div></header>
 
 <main>
 
@@ -87,7 +96,7 @@ button,input{font:inherit;color:inherit}
 .tile .l{font-size:14px;color:var(--muted)}.tile .s{font-size:13px;color:var(--muted);margin-top:2px}
 .bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:6px}
 .bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
-.bar i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:#e6c9b4;min-height:3px}
+.bar i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:#ffe3d1;min-height:3px}
 .bar.last i{background:var(--accent)}
 .bar b{font-size:14px;font-variant-numeric:tabular-nums}.bar span{font-size:12px;color:var(--muted)}
 .ladder{display:flex;flex-direction:column;gap:6px}
@@ -167,9 +176,9 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
 .ask{border:2px solid var(--accent2)}
 .ask h2{font-size:22px}
 .share{background:var(--ink);color:#fff;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:8px}
-.share .s1{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#f0b48c}
+.share .s1{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffb27a}
 .share .s2{font-size:26px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
-.share .s3{font-size:17px;color:#e9e2d8}.share .s4{font-size:12px;color:#b9b0a4;margin-top:8px}
+.share .s3{font-size:17px;color:#e4e4e7}.share .s4{font-size:12px;color:#a1a1aa;margin-top:8px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
 nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 nav.tabs button{min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700;font-size:15px;cursor:pointer;padding:4px 2px}
@@ -717,7 +726,7 @@ function tableOf(head, rows) {
 }
 // A chart frame with one tooltip. place(i) -> {x, y, node}; the nearest point to the finger or pointer is shown.
 function frame(svg, W, pts, tipOf) {
-  const box = h("div", { class: "chart" }, svg), tip = h("div", { class: "tip", hidden: true }), mark = s("circle", { r: 6, fill: "none", stroke: "#1f1d1a", "stroke-width": 2, visibility: "hidden" });
+  const box = h("div", { class: "chart" }, svg), tip = h("div", { class: "tip", hidden: true }), mark = s("circle", { r: 6, fill: "none", stroke: "#17171a", "stroke-width": 2, visibility: "hidden" });
   svg.append(mark); box.append(tip);
   const show = (e) => {
     if (!pts.length) return;
@@ -738,14 +747,14 @@ function lineChart(series, { label, fmt = num, invert = false, top = null } = {}
   const max = pre, min = invert ? 1 : 0;
   const X = (iso) => L + ((dayNo(iso) - d0) / (d1 - d0)) * (W - L - R), Y = (v) => (invert ? T + ((v - min) / Math.max(max - min, 1)) * (H - T - B) : H - B - (v / max) * (H - T - B));
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label });
-  for (const g of invert ? [1, Math.round((1 + max) / 2), max] : [0, max / 2, max]) svg.append(s("line", { x1: L, x2: W - R, y1: Y(g), y2: Y(g), stroke: "#e8e0d6", "stroke-width": 1 }), Object.assign(s("text", { x: L - 6, y: Y(g) + 4, "text-anchor": "end" }), { textContent: (invert ? "#" : "") + fmt(g) }));
+  for (const g of invert ? [1, Math.round((1 + max) / 2), max] : [0, max / 2, max]) svg.append(s("line", { x1: L, x2: W - R, y1: Y(g), y2: Y(g), stroke: "#ececee", "stroke-width": 1 }), Object.assign(s("text", { x: L - 6, y: Y(g) + 4, "text-anchor": "end" }), { textContent: (invert ? "#" : "") + fmt(g) }));
   const mid = series[Math.floor(series.length / 2)];
   for (const [p, anchor] of [[series[0], "start"], [mid, "middle"], [series[series.length - 1], "end"]]) if (p !== series[0] || series.length > 1) svg.append(Object.assign(s("text", { x: X(p.date), y: H - 6, "text-anchor": anchor }), { textContent: nice(p.date) }));
   let path = "", prev = null; const pts = [];
   for (const p of series) { const x = X(p.date), y = Y(p.v), joined = prev && dayNo(p.date) - dayNo(prev.date) === 1; path += (joined ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1); pts.push({ x, y, p, wide: true }); prev = p; }
-  svg.append(s("path", { d: path, fill: "none", stroke: "#d5641c", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  svg.append(s("path", { d: path, fill: "none", stroke: "#FD5E02", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
   // a reading with no neighbour on either side has no line through it, so it gets a dot of its own
-  series.forEach((p, i) => { const a = series[i - 1], b = series[i + 1], alone = !(a && dayNo(p.date) - dayNo(a.date) === 1) && !(b && dayNo(b.date) - dayNo(p.date) === 1); if (alone || i === series.length - 1) svg.append(s("circle", { cx: X(p.date), cy: Y(p.v), r: 4, fill: "#d5641c", stroke: "#fff", "stroke-width": 2 })); });
+  series.forEach((p, i) => { const a = series[i - 1], b = series[i + 1], alone = !(a && dayNo(p.date) - dayNo(a.date) === 1) && !(b && dayNo(b.date) - dayNo(p.date) === 1); if (alone || i === series.length - 1) svg.append(s("circle", { cx: X(p.date), cy: Y(p.v), r: 4, fill: "#FD5E02", stroke: "#fff", "stroke-width": 2 })); });
   const last = series[series.length - 1]; svg.append(Object.assign(s("text", { x: X(last.date) + 8, y: Y(last.v) + 4, class: "val" }), { textContent: (invert ? "#" : "") + fmt(last.v) }));
   return frame(svg, W, pts, (q) => [h("b", null, (invert ? "#" : "") + fmt(q.p.v)), " · ", wd(q.p.date) + " " + nice(q.p.date)]);
 }
@@ -753,12 +762,12 @@ function lineChart(series, { label, fmt = num, invert = false, top = null } = {}
 function colChart(bars, { label, fmt = num, tipOf, every = 1 } = {}) {
   const W = 328, H = 170, R = 6, T = 12, B = 24, max = niceTop(Math.max(...bars.map((b) => b.v), 1)), L = room(fmt(max)), step = (W - L - R) / bars.length, bw = Math.max(3, Math.min(34, step - 2));
   const Y = (v) => H - B - (v / max) * (H - T - B), svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label }), pts = [];
-  for (const g of [0, max / 2, max]) svg.append(s("line", { x1: L, x2: W - R, y1: Y(g), y2: Y(g), stroke: "#e8e0d6", "stroke-width": 1 }), Object.assign(s("text", { x: L - 6, y: Y(g) + 4, "text-anchor": "end" }), { textContent: fmt(g) }));
+  for (const g of [0, max / 2, max]) svg.append(s("line", { x1: L, x2: W - R, y1: Y(g), y2: Y(g), stroke: "#ececee", "stroke-width": 1 }), Object.assign(s("text", { x: L - 6, y: Y(g) + 4, "text-anchor": "end" }), { textContent: fmt(g) }));
   const top = (x, y0, hgt, fill) => { const r = Math.min(4, bw / 2, hgt); return s("path", { d: `M${x} ${y0 + hgt}V${y0 + r}Q${x} ${y0} ${x + r} ${y0}H${x + bw - r}Q${x + bw} ${y0} ${x + bw} ${y0 + r}V${y0 + hgt}Z`, fill }); };
   bars.forEach((b, i) => {
     const x = L + i * step + (step - bw) / 2, y = Y(b.v), hgt = H - B - y;
-    if (b.v > 0) svg.append(top(x, y, hgt, b.v2 == null ? "#d5641c" : "#b9b0a4"));
-    if (b.v2 > 0) { const y2 = Y(b.v2); svg.append(top(x, y2, H - B - y2, "#d5641c")); if (b.v2 < b.v) svg.append(s("rect", { x, y: y2 - 2, width: bw, height: 2, fill: "#fff" })); }
+    if (b.v > 0) svg.append(top(x, y, hgt, b.v2 == null ? "#FD5E02" : "#a1a1aa"));
+    if (b.v2 > 0) { const y2 = Y(b.v2); svg.append(top(x, y2, H - B - y2, "#FD5E02")); if (b.v2 < b.v) svg.append(s("rect", { x, y: y2 - 2, width: bw, height: 2, fill: "#fff" })); }
     if (i % every === 0) { const cx = x + bw / 2, far = cx > W - 30; svg.append(Object.assign(s("text", { x: far ? W - R : cx, y: H - 6, "text-anchor": far ? "end" : "middle" }), { textContent: b.label })); }
     pts.push({ x: x + bw / 2, y: b.v > 0 ? y : H - B, b, wide: true });
   });
@@ -771,11 +780,11 @@ function dotChart(dots, { label } = {}) {
   const my = niceTopOf(dots), mx = niceTop(Math.max(...dots.map((d) => d.x)));
   const W = 328, H = 210, L = room(num(my)), R = 12, T = 16, B = 36, over = dots.filter((d) => d.y > my).length;
   const X = (v) => L + (v / mx) * (W - L - R), Y = (v) => H - B - (Math.min(v, my) / my) * (H - T - B), svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label }), pts = [];
-  for (const g of [0, my / 2, my]) svg.append(s("line", { x1: L, x2: W - R, y1: Y(g), y2: Y(g), stroke: "#e8e0d6", "stroke-width": 1 }), Object.assign(s("text", { x: L - 6, y: Y(g) + 4, "text-anchor": "end" }), { textContent: num(g) }));
+  for (const g of [0, my / 2, my]) svg.append(s("line", { x1: L, x2: W - R, y1: Y(g), y2: Y(g), stroke: "#ececee", "stroke-width": 1 }), Object.assign(s("text", { x: L - 6, y: Y(g) + 4, "text-anchor": "end" }), { textContent: num(g) }));
   for (const [g, a] of [[0, "start"], [mx / 2, "middle"], [mx, "end"]]) svg.append(Object.assign(s("text", { x: X(g), y: H - 20, "text-anchor": a }), { textContent: usd(g) }));
   svg.append(Object.assign(s("text", { x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle" }), { textContent: "Typical price" }));
   for (const d of [...dots].sort((a, b) => (a.me ? 1 : 0) - (b.me ? 1 : 0))) { const x = X(d.x), y = Y(d.y), off = d.y > my;
-    svg.append(s("circle", { cx: x, cy: y, r: d.me ? 7 : 5, fill: off ? "#fff" : d.me ? "#d5641c" : "#6b645c", "fill-opacity": d.me || off ? 1 : 0.75, stroke: off ? "#6b645c" : "#fff", "stroke-width": 2 })); pts.push({ x, y, d }); }
+    svg.append(s("circle", { cx: x, cy: y, r: d.me ? 7 : 5, fill: off ? "#fff" : d.me ? "#FD5E02" : "#62626b", "fill-opacity": d.me || off ? 1 : 0.75, stroke: off ? "#62626b" : "#fff", "stroke-width": 2 })); pts.push({ x, y, d }); }
   const box = frame(svg, W, pts, (q) => [h("b", null, q.d.me ? "You" : q.d.shop), ` · ${usd(q.d.x)} · ${num(q.d.y)} a day`]);
   box.dataset.over = String(over);
   return box;
@@ -827,7 +836,7 @@ function gapBox(redraw, member) {
     if (g.bands && g.bands.length >= 2 && g.listings >= 5) out.push(h("h3", { style: "font-size:16px" }, "Where the prices sit"),
       colChart(g.bands.map((b) => ({ label: b.hi == null ? usd(b.lo) + "+" : "<" + usd(b.hi).replace(".00", ""), v: b.listings, v2: b.badged, full: b.label })), { label: "Listings by price: " + g.bands.map((b) => `${b.label}: ${b.listings} listings, ${b.badged} with a badge`).join("; "), every: g.bands.length > 6 ? 2 : 1,
         tipOf: (q) => [h("b", null, q.b.full), ` · ${q.b.v} listings, ${q.b.v2} badged`] }),
-      h("div", { class: "key" }, h("span", null, h("i", { style: "background:#b9b0a4" }), "All matching listings"), h("span", null, h("i", { style: "background:#d5641c" }), "With an Etsy badge")),
+      h("div", { class: "key" }, h("span", null, h("i", { style: "background:#a1a1aa" }), "All matching listings"), h("span", null, h("i", { style: "background:#FD5E02" }), "With an Etsy badge")),
       tableOf(["Price", "Listings", "With a badge", "Shops"], g.bands.map((b) => [b.label, String(b.listings), String(b.badged), String(b.shops)])));
     if (g.narrower && g.narrower.length) out.push(h("h3", { style: "font-size:16px" }, "Make it narrower"), h("p", { class: "small muted" }, "Words that often sit beside yours. Tap one to add it."),
       h("div", { class: "opts" }, g.narrower.slice(0, 6).map((c) => h("button", { class: "opt", type: "button", on: { click: () => run(state.gapQ + " " + c.term) } }, `${c.term} · ${c.badged} of ${c.listings} badged`))));
@@ -904,7 +913,7 @@ function marketTab(d) {
   if (!x.peers.length) return [h("div", { class: "card" }, h("h2", null, "Shops like yours"), h("p", null, "We have not found shops that sell what you sell yet. This fills in once we have read more of your listings."))];
   const dots = all.filter((r) => r.rate != null && r.price != null).map((r) => ({ shop: r.shop, x: r.price, y: r.rate, me: r.me }));
   if (dots.length >= 4) out.push(h("div", { class: "card" }, h("h2", null, "Price against sales"), dotChart(dots, { label: "Typical price and sales a day for you and shops like yours: " + dots.map((p) => `${p.me ? "you" : p.shop} ${usd(p.x)}, ${num(p.y)} a day`).join("; ") }),
-    h("div", { class: "key" }, h("span", null, h("i", { style: "background:#d5641c" }), "You"), h("span", null, h("i", { style: "background:#6b645c" }), "Shops like yours"), h("span", null, "Up the side: sales a day")),
+    h("div", { class: "key" }, h("span", null, h("i", { style: "background:#FD5E02" }), "You"), h("span", null, h("i", { style: "background:#62626b" }), "Shops like yours"), h("span", null, "Up the side: sales a day")),
     (() => { const n = dots.filter((p) => p.y > niceTopOf(dots)).length; return h("p", { class: "small muted" }, "Each dot is one shop. Tap a dot to see which." + (n ? ` ${n} ${n === 1 ? "shop sells" : "shops sell"} more than fits on this chart. ${n === 1 ? "It is" : "They are"} the open ${n === 1 ? "ring" : "rings"} along the top, with the real ${n === 1 ? "number" : "numbers"} in the table below.` : "")); })()));
   const f = state.mFilter || "all", key = state.mSort || "rate", dir = state.mDir || -1, txt = (state.mText || "").toLowerCase();
   const keepRow = (r) => r.me || ((f === "all" || (f === "growing" && r.trend > 0) || (f === "ahead" && r.rate != null && me.rate != null && r.rate > me.rate) || (f === "cheaper" && r.price != null && me.price != null && r.price < me.price)) && (!txt || r.shop.toLowerCase().includes(txt)));
