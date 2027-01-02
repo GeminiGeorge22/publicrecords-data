@@ -27,7 +27,8 @@ def _day():
 
 def _visible(raw):
     t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S)
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))
+    import html as _html
+    return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", t)))
 
 
 def test_answer_page_built_linked_and_tracked(tmp_path):

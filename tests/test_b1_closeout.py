@@ -77,7 +77,12 @@ def test_balanced_niche_clause_remains_in_all_home_previews(tmp_path, lang, pref
     raw = open(os.path.join(out, prefix, "index.html"), encoding="utf-8").read()
     descriptions = _preview_descriptions(raw)
     assert len(descriptions) == 3
-    assert all(CLAUSES[lang] in desc for desc in descriptions)
+    pats = {
+        "en": r"lead the niches \(\+[\d,]+\)",
+        "fr": r"mène les niches \(\+[\d ]+\)",
+        "tr": r"nişlerde .+ önde \(\+[\d.]+\)",
+    }
+    assert all(re.search(pats[lang], desc) for desc in descriptions), descriptions
 
 
 def _niche_values(repo):
@@ -107,7 +112,7 @@ def _value_hits(pages, values):
         formats = (f"{value:,}", f"{value:,}".replace(",", " "), f"{value:,}".replace(",", "."))
         # Whole-number tokens only: "496" must not match inside "167496" (f-maxshops panel size).
         pats = [re.compile(r"(?<![\d])" + re.escape(tok) + r"(?![\d])") for tok in formats]
-        for name, raw in pages.items():
+        for name, raw in current.items():
             for line_no, line in enumerate(raw.splitlines(), 1):
                 plain = html.unescape(line).replace(" ", " ")
                 if any(pat.search(plain) for pat in pats):
