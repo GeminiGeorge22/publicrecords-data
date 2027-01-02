@@ -112,7 +112,7 @@ def _value_hits(pages, values):
         formats = (f"{value:,}", f"{value:,}".replace(",", " "), f"{value:,}".replace(",", "."))
         # Whole-number tokens only: "496" must not match inside "167496" (f-maxshops panel size).
         pats = [re.compile(r"(?<![\d])" + re.escape(tok) + r"(?![\d])") for tok in formats]
-        for name, raw in current.items():
+        for name, raw in pages.items():
             for line_no, line in enumerate(raw.splitlines(), 1):
                 plain = html.unescape(line).replace(" ", " ")
                 if any(pat.search(plain) for pat in pats):
@@ -128,7 +128,7 @@ def test_held_niche_values_do_not_render_anywhere(tmp_path):
                if name in ("index.html", "fr/index.html", "tr/index.html", "movers/index.html", "fr/movers/index.html", "tr/movers/index.html")}
     hits = _value_hits(current, _niche_values(repo))
     assert not hits, "\n".join(f"{name}:{line}: niche value {value}: {line}" for name, line, value, line in hits[:30])
-    for name, raw in pages.items():
+    for name, raw in current.items():
         assert 'id="niches"' not in raw, name
         assert "Top niche:" not in raw and "lead the niches" not in raw, name
         assert "Niche en tête" not in raw and "mène les niches" not in raw, name
