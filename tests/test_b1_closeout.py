@@ -77,7 +77,12 @@ def test_balanced_niche_clause_remains_in_all_home_previews(tmp_path, lang, pref
     raw = open(os.path.join(out, prefix, "index.html"), encoding="utf-8").read()
     descriptions = _preview_descriptions(raw)
     assert len(descriptions) == 3
-    assert all(CLAUSES[lang] in desc for desc in descriptions)
+    pats = {
+        "en": r"lead the niches \(\+[\d,]+\)",
+        "fr": r"mène les niches \(\+[\d ]+\)",
+        "tr": r"nişlerde .+ önde \(\+[\d.]+\)",
+    }
+    assert all(re.search(pats[lang], desc) for desc in descriptions), descriptions
 
 
 def _niche_values(repo):
@@ -123,7 +128,7 @@ def test_held_niche_values_do_not_render_anywhere(tmp_path):
                if name in ("index.html", "fr/index.html", "tr/index.html", "movers/index.html", "fr/movers/index.html", "tr/movers/index.html")}
     hits = _value_hits(current, _niche_values(repo))
     assert not hits, "\n".join(f"{name}:{line}: niche value {value}: {line}" for name, line, value, line in hits[:30])
-    for name, raw in pages.items():
+    for name, raw in current.items():
         assert 'id="niches"' not in raw, name
         assert "Top niche:" not in raw and "lead the niches" not in raw, name
         assert "Niche en tête" not in raw and "mène les niches" not in raw, name
